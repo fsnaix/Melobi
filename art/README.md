@@ -85,3 +85,9 @@ Following the brother's proposal, each instrument is now a chibi child player: `
 Rejected: `draft_player_sao_v1` (blown from the end like a recorder; the sáo is side-blown), `draft_player_trong_v1` (neckline not suitable for a child), and the flat 2D yellow mascot (`draft_mascot2d_v*`, `final_mascot2d`), which the user disliked.
 
 Open: the đàn trưng tubes are all one length (a real t'rưng's tubes are graduated); the Central Highlands outfits need checking by someone who knows them.
+
+## Poses and mascot (18 Dec, morning)
+
+`final_player_<id>_pose1.png` and `_pose2.png`: two playing poses per player, framed identically to `final_player_<id>.png` so the app can swap them on each note (strike, follow-through) while warping the image to the beat. Made directly in Sunburst from the base image.
+
+`final_mascot_mai_v1.png`: the new mascot, the 3D music note recoloured warm hoa mai yellow in the players' matte style; it replaces the jade and red options. A second option with a blossom on the flag was not generated (spend cap).
