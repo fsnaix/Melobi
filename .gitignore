@@ -6,3 +6,9 @@ desktop.ini
 openrouterkey
 art/_incoming/
 art/reference/
+
+# Local tooling and reference, not part of the project
+max-sdk/
+.agents/
+.claude/
+skills-lock.json
