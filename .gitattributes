@@ -1,0 +1,4 @@
+*.maxpat text eol=lf
+*.vstpreset binary
+*.wav binary
+*.png binary
