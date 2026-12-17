@@ -11,7 +11,7 @@ import base64, concurrent.futures, csv, datetime, json, pathlib, re, sys, thread
 
 HERE = pathlib.Path(__file__).resolve().parent
 LEDGER = HERE / "ledger.csv"
-CAP = 1.40
+CAP = 5.00
 DRAFT, FINAL = "meta/muse-image-2", "openai/gpt-image-2.5-sunburst"
 # Deliberately above the expected price; used for reservations and for failures of unknown cost.
 ESTIMATE = {(DRAFT, None): 0.012, (FINAL, "low"): 0.04, (FINAL, "medium"): 0.10, (FINAL, "high"): 0.30}
