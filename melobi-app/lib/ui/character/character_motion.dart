@@ -95,7 +95,7 @@ class CharacterMotion {
         final sub = (age / stepSeconds).clamp(0.0, 1.0);
         final phase = ((_lastStep % 4) + sub) / 4; // 0..1 across a beat
         bob = fade * math.sin(math.pi * phase);
-        squash += fade * 0.3 * math.exp(-phase * 6);
+        squash += fade * 0.25 * math.exp(-phase * 10);
       }
     }
 
@@ -106,8 +106,8 @@ class CharacterMotion {
       final a = (t - n) * _speed;
       if (a >= 0 && a < _noteLength) {
         final fade = 1 - a / _noteLength;
-        squash += math.exp(-9 * a) * math.cos(24 * a) * fade;
-        lean = math.exp(-7 * a) * math.sin(30 * a);
+        squash += math.exp(-14 * a) * fade;
+        lean = math.exp(-10 * a) * math.sin(math.min(a * 18, math.pi));
       }
     }
 

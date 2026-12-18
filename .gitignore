@@ -12,3 +12,6 @@ max-sdk/
 .agents/
 .claude/
 skills-lock.json
+
+# impeccable gate copies of plates (shipping copies live in melobi-app/assets)
+/assets/plates/

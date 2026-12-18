@@ -88,10 +88,25 @@ class BackendController extends ChangeNotifier {
     _syncMax();
   }
 
-  /// The stage's band button: every instrument's loop on (or off) and play.
+  /// Players standing on the stage. Only they play when the band plays.
+  /// Two start there so the first press of play already makes music.
+  final Set<InstrumentId> _onStage = {InstrumentId.bau, InstrumentId.tranh};
+
+  Set<InstrumentId> get onStage => Set.unmodifiable(_onStage);
+
+  /// Puts a player on the stage or back in the waiting row. While the band
+  /// plays, the player's loop starts or stops with it.
+  void setOnStage(InstrumentId id, bool on) {
+    final changed = on ? _onStage.add(id) : _onStage.remove(id);
+    if (!changed) return;
+    if (_playing) backend.setBandOn(id, on);
+    _notify();
+  }
+
+  /// The stage's play seal: the loops of the players on stage, and the clock.
   void setBandPlaying(bool on) {
     for (final id in InstrumentId.values) {
-      backend.setBandOn(id, on);
+      backend.setBandOn(id, on && _onStage.contains(id));
     }
     backend.setPlaying(on);
     _playing = on;

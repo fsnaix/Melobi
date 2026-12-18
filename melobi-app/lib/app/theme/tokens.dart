@@ -8,6 +8,11 @@ class MelobiTokens extends ThemeExtension<MelobiTokens> {
     this.ink = const Color(0xFF14213D),
     this.white = const Color(0xFFFFFFFF),
     this.turmeric = const Color(0xFFFFC21A),
+    this.paper = const Color(0xFFE8C48C),
+    this.sonRed = const Color(0xFFB0321E),
+    this.printInk = const Color(0xFF2E2216),
+    this.leaf = const Color(0xFF3D7A35),
+    this.hoe = const Color(0xFFE5B62C),
     this.spaceXs = 4,
     this.spaceSm = 8,
     this.spaceMd = 16,
@@ -26,6 +31,15 @@ class MelobiTokens extends ThemeExtension<MelobiTokens> {
   final Color ink;
   final Color white;
   final Color turmeric;
+
+  /// Đông Hồ print palette (the stage world): điệp paper, son red, carved
+  /// line ink, leaf green and hòe yellow.
+  final Color paper, sonRed, printInk, leaf, hoe;
+
+  /// Display face (rounded, covers Vietnamese). Variable: set its weight with
+  /// [displayWeight], not [FontWeight].
+  static const String displayFont = 'Baloo2';
+  static List<FontVariation> displayWeight(double w) => [FontVariation('wght', w)];
   final double spaceXs, spaceSm, spaceMd, spaceLg, spaceXl;
   final double radiusSm, radiusMd, radiusLg;
 

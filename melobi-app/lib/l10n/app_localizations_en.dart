@@ -24,6 +24,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bandStop => 'Stop';
 
   @override
+  String get joinBand => 'Join the band';
+
+  @override
+  String get leaveBand => 'Leave the band';
+
+  @override
+  String get onStage => 'On the stage';
+
+  @override
+  String get openInstrument => 'Play this instrument';
+
+  @override
   String get settings => 'Settings';
 
   @override

@@ -24,6 +24,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bandStop => 'Dừng';
 
   @override
+  String get joinBand => 'Vào ban nhạc';
+
+  @override
+  String get leaveBand => 'Rời ban nhạc';
+
+  @override
+  String get onStage => 'Đang trên sân khấu';
+
+  @override
+  String get openInstrument => 'Chơi nhạc cụ này';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

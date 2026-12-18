@@ -128,6 +128,30 @@ abstract class AppLocalizations {
   /// **'Dừng'**
   String get bandStop;
 
+  /// No description provided for @joinBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào ban nhạc'**
+  String get joinBand;
+
+  /// No description provided for @leaveBand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Rời ban nhạc'**
+  String get leaveBand;
+
+  /// No description provided for @onStage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang trên sân khấu'**
+  String get onStage;
+
+  /// No description provided for @openInstrument.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi nhạc cụ này'**
+  String get openInstrument;
+
   /// No description provided for @settings.
   ///
   /// In vi, this message translates to:

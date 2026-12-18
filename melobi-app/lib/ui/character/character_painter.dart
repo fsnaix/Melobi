@@ -108,16 +108,16 @@ class CharacterPainter extends CustomPainter {
 
     final cx = r.center.dx;
     final bottom = r.bottom;
-    final sy = 1 - 0.10 * f.squash + 0.012 * f.breathe + 0.015 * f.bob;
-    final sxBase = 1 + 0.07 * f.squash - 0.006 * f.breathe;
-    final lift = f.bob * 0.025 * r.height;
-    final swayPx = (0.012 * f.sway + 0.03 * f.lean) * r.width;
+    final sy = 1 - 0.035 * f.squash + 0.008 * f.breathe + 0.01 * f.bob;
+    final sxBase = 1 + 0.022 * f.squash - 0.004 * f.breathe;
+    final lift = f.bob * 0.03 * r.height;
+    final swayPx = (0.006 * f.sway + 0.012 * f.lean) * r.width;
 
     var k = 0;
     for (var j = 0; j <= grid; j++) {
       final v = j / grid;
       final hg = 1 - v; // 0 at the feet, 1 at the head
-      final sx = sxBase + 0.03 * f.squash * math.sin(math.pi * v);
+      final sx = sxBase + 0.008 * f.squash * math.sin(math.pi * v);
       final y = bottom + (r.top + v * r.height - bottom) * sy - lift;
       final shift = swayPx * hg * hg;
       for (var i = 0; i <= grid; i++) {

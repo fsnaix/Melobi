@@ -37,3 +37,9 @@ flutter:
     - assets/instruments/samples/trung/
     - assets/loops/
     - assets/art/
+    - assets/art/stage/
+  fonts:
+    # Baloo 2 (SIL OFL, assets/fonts/Baloo2-OFL.txt); covers Vietnamese.
+    - family: Baloo2
+      fonts:
+        - asset: assets/fonts/Baloo2-Variable.ttf

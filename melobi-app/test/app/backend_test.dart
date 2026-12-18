@@ -122,16 +122,22 @@ void main() {
     await h.controller.shutdown();
   });
 
-  test('band play turns every loop on and starts the clock; stop stops',
-      () async {
+  test('band play turns on the loops of the players on stage only; '
+      'joining while playing starts one; stop stops', () async {
     final h = await Harness.create();
     await h.controller.start();
+    expect(h.controller.onStage, {InstrumentId.bau, InstrumentId.tranh});
     h.controller.setBandPlaying(true);
     expect(h.controller.playing, isTrue);
     expect(h.local.engine.clock.running, isTrue);
     for (final id in InstrumentId.values) {
-      expect(h.local.engine.engine(id).looper.isOn, isTrue, reason: id.name);
+      expect(h.local.engine.engine(id).looper.isOn,
+          h.controller.onStage.contains(id), reason: id.name);
     }
+    h.controller.setOnStage(InstrumentId.gong, true);
+    expect(h.local.engine.engine(InstrumentId.gong).looper.isOn, isTrue);
+    h.controller.setOnStage(InstrumentId.bau, false);
+    expect(h.local.engine.engine(InstrumentId.bau).looper.isOn, isFalse);
     h.controller.setBandPlaying(false);
     expect(h.local.engine.clock.running, isFalse);
     await h.controller.shutdown();
@@ -176,6 +182,9 @@ void main() {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
         MelobiApp(settings: h.settings, backend: h.controller));
     h.progress.add(const LoadProgress(LoadStage.extracting, 0.4));
@@ -217,6 +226,9 @@ void main() {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await h.controller.start();
     await tester.pumpWidget(
         MelobiApp(settings: h.settings, backend: h.controller));

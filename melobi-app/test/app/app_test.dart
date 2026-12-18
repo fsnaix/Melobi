@@ -14,9 +14,18 @@ Future<SettingsStore> pump(
   tester.view.physicalSize = const Size(1600, 900);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
+  calmMotion(tester);
   await tester.pumpWidget(MelobiApp(settings: store));
   await tester.pumpAndSettle();
   return store;
+}
+
+/// Characters and the mascot animate forever; reduced motion stops them so
+/// pumpAndSettle can settle.
+void calmMotion(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 }
 
 Future<void> openSettings(WidgetTester tester) async {
@@ -51,8 +60,10 @@ void main() {
   testWidgets('defaults to Vietnamese and switches to English, persisted', (
     tester,
   ) async {
+    final semantics = tester.ensureSemantics();
     final store = await pump(tester);
-    expect(find.text('Sân khấu'), findsOneWidget);
+    // The stage shows no words; its name lives in the semantics.
+    expect(find.bySemanticsLabel('Sân khấu'), findsOneWidget);
     await openSettings(tester);
     await tester.tap(find.byKey(const Key('lang-en')));
     await tester.pumpAndSettle();
@@ -61,8 +72,9 @@ void main() {
     // Instrument names stay Vietnamese.
     await goBack(tester);
     await tester.pumpAndSettle();
-    expect(find.text('Stage'), findsOneWidget);
-    expect(find.text('Đàn bầu'), findsOneWidget);
+    expect(find.bySemanticsLabel('Stage'), findsOneWidget);
+    expect(find.bySemanticsLabel('Đàn bầu'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('short hold does not open the PIN gate', (tester) async {
@@ -110,6 +122,9 @@ void main() {
     tester.view.physicalSize = const Size(1600, 900);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(MelobiApp(settings: store));
     await tester.pumpAndSettle();
     await openSettings(tester);
