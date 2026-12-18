@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Melobi connects to the Melobi patch in Max on your local network to play the instruments there.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Melobi</string>
 	<key>CFBundleExecutable</key>
