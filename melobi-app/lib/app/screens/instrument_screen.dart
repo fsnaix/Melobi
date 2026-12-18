@@ -9,6 +9,7 @@ import '../../core/music/touch_maps.dart' show surfaceHeight;
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/animated_character.dart';
 import '../../ui/instruments/instrument_surface.dart';
+import '../../ui/stage/speech_bubble.dart';
 import '../adaptive_scaffold.dart';
 import '../backend/backend_controller.dart';
 import '../routes.dart';
@@ -50,10 +51,46 @@ class _InstrumentScreenState extends State<InstrumentScreen>
 
   double get _now => _clock.elapsedMicroseconds / 1e6;
 
+  /// Until when the marks pulse to show where to touch.
+  double _helpUntil = 0;
+  String? _say;
+  Timer? _sayTimer;
+  Timer? _idle;
+  bool _offeredHelp = false;
+
+  /// The player says [text] in a bubble for a few seconds.
+  void _speak(String text) {
+    _sayTimer?.cancel();
+    setState(() => _say = text);
+    _sayTimer = Timer(Duration(milliseconds: 2200 + text.length * 60), () {
+      if (mounted) setState(() => _say = null);
+    });
+  }
+
+  /// Touching the player: light up the places to touch.
+  void _help() {
+    _helpUntil = _now + 4.5;
+    _speak(AppLocalizations.of(context).playerShowWhere);
+    setState(() => _showHint = true);
+    _wake();
+  }
+
+  /// After a quiet while with no playing, the player offers help once.
+  void _restartIdle() {
+    _idle?.cancel();
+    if (_offeredHelp) return;
+    _idle = Timer(const Duration(seconds: 7), () {
+      if (!mounted) return;
+      _offeredHelp = true;
+      _speak(AppLocalizations.of(context).playerNeedHelp);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _ticker = createTicker((_) => _tick());
+    _restartIdle();
   }
 
   @override
@@ -73,6 +110,8 @@ class _InstrumentScreenState extends State<InstrumentScreen>
 
   @override
   void dispose() {
+    _sayTimer?.cancel();
+    _idle?.cancel();
     _releaseAll();
     _events?.cancel();
     _char.dispose();
@@ -85,7 +124,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     final now = _now;
     _hits.removeWhere((h) => now - h.time > 1.2);
     _repaint.value++;
-    if (_hits.isEmpty && _onRod.isEmpty) _ticker.stop();
+    if (_hits.isEmpty && _onRod.isEmpty && now > _helpUntil) _ticker.stop();
   }
 
   void _wake() {
@@ -107,6 +146,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     final backend = _listening;
     final p = fit.toPicture(e.localPosition);
     if (phase == TouchPhase.down) {
+      _restartIdle();
       final rod = _surface.rodRect;
       if (rod != null && rod.contains(p)) {
         _onRod.add(e.pointer);
@@ -216,14 +256,26 @@ class _InstrumentScreenState extends State<InstrumentScreen>
           final insets = MediaQuery.paddingOf(context);
           final size = box.biggest;
           final barH = math.max(64.0, size.height * 0.11);
+          // The player gets its own strip at the side of its corner, so the
+          // instrument never covers it and it never covers the instrument.
+          final playerH = size.height * 0.30;
+          final strip = playerH * 0.9;
+          final left = _surface.playerCorner.x < 0;
           final area = Rect.fromLTRB(
-            insets.left + 8,
+            insets.left + 8 + (left ? strip : 0),
             insets.top + barH + 4,
-            size.width - insets.right - 8,
+            size.width - insets.right - 8 - (left ? 0 : strip),
             size.height - math.max(insets.bottom, 6),
           );
           final fit = _Fit(_surface.imageSize, area, size);
-          final playerH = size.height * 0.30;
+          final playerBox = Rect.fromLTRB(
+            left ? insets.left + 4 : area.right,
+            area.top,
+            left ? area.left : size.width - insets.right - 4,
+            area.bottom,
+          );
+          final playerTop = playerBox.top +
+              (playerBox.height - playerH) * (_surface.playerCorner.y + 1) / 2;
           return Stack(
             children: [
               const Positioned.fill(
@@ -240,30 +292,6 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                   fit: BoxFit.cover,
                   alignment: Alignment.bottomCenter,
                   excludeFromSemantics: true,
-                ),
-              ),
-              // Player, in the corner the instrument leaves free.
-              Positioned.fill(
-                top: area.top,
-                child: IgnorePointer(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      left: insets.left + 12,
-                      right: insets.right + 12,
-                      bottom: 8,
-                    ),
-                    child: Align(
-                      alignment: _surface.playerCorner,
-                      child: SizedBox(
-                        height: playerH,
-                        child: AnimatedCharacter(
-                          id: id.name,
-                          controller: _char,
-                          bpm: s.tempo.toDouble(),
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ),
               // The instrument and its touch surface.
@@ -294,10 +322,70 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                         now: () => _now,
                         rodActive: () => _onRod.isNotEmpty,
                         rodOffset: () => _rodOffset,
+                        helpUntil: () => _helpUntil,
                         tokens: t,
                         repaint: _repaint,
                       ),
                     ),
+                  ),
+                ),
+              ),
+              // Player, in its own strip, in front. Touch it for help.
+              Positioned(
+                left: playerBox.left,
+                width: playerBox.width,
+                top: playerTop,
+                height: playerH,
+                child: Semantics(
+                  button: true,
+                  label: l.playerHelpLabel,
+                  child: GestureDetector(
+                    key: const Key('player-help'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _help,
+                    child: AnimatedCharacter(
+                      id: id.name,
+                      controller: _char,
+                      bpm: s.tempo.toDouble(),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: left ? playerBox.right - 24 : null,
+                right: left ? null : size.width - playerBox.left - 24,
+                // Beside the player: above its shoulder when it sits low, at
+                // its side when it sits at the top (clear of the top bar).
+                top: _surface.playerCorner.y < 0
+                    ? playerTop + playerH * 0.25
+                    : null,
+                bottom: _surface.playerCorner.y < 0
+                    ? null
+                    : size.height - playerTop - playerH * 0.35,
+                child: IgnorePointer(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutBack,
+                    transitionBuilder: (child, a) => ScaleTransition(
+                      scale: a,
+                      alignment: left
+                          ? Alignment.bottomLeft
+                          : Alignment.bottomRight,
+                      child: FadeTransition(opacity: a, child: child),
+                    ),
+                    child: _say == null
+                        ? const SizedBox.shrink()
+                        : ConstrainedBox(
+                            key: ValueKey(_say),
+                            constraints: const BoxConstraints(maxWidth: 300),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: SpeechBubble(
+                                text: _say!,
+                                tailRight: !left,
+                              ),
+                            ),
+                          ),
                   ),
                 ),
               ),
@@ -385,9 +473,12 @@ class _FeedbackPainter extends CustomPainter {
     required this.now,
     required this.rodActive,
     required this.rodOffset,
+    required this.helpUntil,
     required this.tokens,
     required super.repaint,
   });
+
+  final double Function() helpUntil;
 
   final InstrumentSurface surface;
   final _Fit fit;
@@ -414,15 +505,19 @@ class _FeedbackPainter extends CustomPainter {
         if (h.mark == i) flash = math.max(flash, 1 - (t - h.time) / 0.5);
       }
       flash = flash.clamp(0.0, 1.0);
-      final r = surface.markRadius * (1 + 0.25 * flash);
+      // While helping, the marks pulse one after another, left to right.
+      final help = t < helpUntil()
+          ? math.sin(t * 6 - i * 0.6).abs()
+          : 0.0;
+      final r = surface.markRadius * (1 + 0.25 * flash + 0.45 * help);
       canvas.drawCircle(
         marks[i],
         r,
         Paint()
           ..color = Color.lerp(
-            tokens.paper.withValues(alpha: 0.35),
-            tokens.hoe.withValues(alpha: 0.85),
-            flash,
+            tokens.hoe.withValues(alpha: 0.55),
+            tokens.hoe.withValues(alpha: 0.95),
+            math.max(flash, help),
           )!,
       );
       canvas.drawCircle(

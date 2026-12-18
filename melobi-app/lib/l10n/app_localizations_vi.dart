@@ -51,6 +51,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get mascotName => 'Nốt nhạc Melobi';
 
   @override
+  String get playerNeedHelp => 'Bạn có cần giúp không?';
+
+  @override
+  String get playerShowWhere => 'Chạm vào chỗ màu vàng nhé!';
+
+  @override
+  String get playerHelpLabel => 'Nhờ giúp đỡ';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

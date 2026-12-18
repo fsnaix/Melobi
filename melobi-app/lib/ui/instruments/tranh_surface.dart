@@ -68,7 +68,7 @@ class TranhSurface extends InstrumentSurface {
       [for (var k = 0; k < strings; k++) Offset(markX, stringY(k, markX))];
 
   @override
-  double get markRadius => 8;
+  double get markRadius => 13;
 
   @override
   Alignment get playerCorner => Alignment.bottomLeft;

@@ -182,6 +182,24 @@ abstract class AppLocalizations {
   /// **'Nốt nhạc Melobi'**
   String get mascotName;
 
+  /// No description provided for @playerNeedHelp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn có cần giúp không?'**
+  String get playerNeedHelp;
+
+  /// No description provided for @playerShowWhere.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào chỗ màu vàng nhé!'**
+  String get playerShowWhere;
+
+  /// No description provided for @playerHelpLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhờ giúp đỡ'**
+  String get playerHelpLabel;
+
   /// No description provided for @settings.
   ///
   /// In vi, this message translates to:

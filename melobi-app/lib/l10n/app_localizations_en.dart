@@ -51,6 +51,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mascotName => 'Melobi the music note';
 
   @override
+  String get playerNeedHelp => 'Do you need help?';
+
+  @override
+  String get playerShowWhere => 'Touch the yellow spots!';
+
+  @override
+  String get playerHelpLabel => 'Ask for help';
+
+  @override
   String get settings => 'Settings';
 
   @override

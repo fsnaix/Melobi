@@ -60,4 +60,19 @@ void main() {
     expect(find.text('Kéo bạn lên sân khấu nhé!'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('on an instrument the player offers help, and shows where',
+      (tester) async {
+    await pump(tester, const Size(1280, 800));
+    await tester.tap(find.byKey(const Key('player-bau')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 8));
+    expect(find.text('Bạn có cần giúp không?'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.byKey(const Key('player-help')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Chạm vào chỗ màu vàng nhé!'), findsOneWidget);
+    expect(find.byKey(const Key('gesture-hint')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+  });
 }
