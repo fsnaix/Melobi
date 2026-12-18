@@ -1,0 +1,131 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Melobi';
+
+  @override
+  String get stageTitle => 'Stage';
+
+  @override
+  String get stageHint => 'Drag a player onto the stage to join the band.';
+
+  @override
+  String get bandPlay => 'Play';
+
+  @override
+  String get bandStop => 'Stop';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageVi => 'Tiếng Việt';
+
+  @override
+  String get languageEn => 'English';
+
+  @override
+  String get adultMode => 'Adult Mode';
+
+  @override
+  String get adultHoldHint => 'Press and hold for 3 seconds';
+
+  @override
+  String get freeScale => 'Free scale';
+
+  @override
+  String get instrumentCard => 'Instrument card';
+
+  @override
+  String get instrumentCardFact =>
+      'A short fact about the instrument will go here.';
+
+  @override
+  String get playSound => 'Hear it';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get pinEnter => 'Enter PIN';
+
+  @override
+  String get pinCreate => 'Create a 4-digit PIN';
+
+  @override
+  String get pinConfirm => 'Enter the PIN again';
+
+  @override
+  String get pinWrong => 'Wrong PIN';
+
+  @override
+  String get pinMismatch => 'The PINs do not match';
+
+  @override
+  String get pinDelete => 'Delete';
+
+  @override
+  String get pinChange => 'Change PIN';
+
+  @override
+  String get pinChanged => 'PIN changed';
+
+  @override
+  String get tempo => 'Tempo';
+
+  @override
+  String get key => 'Key';
+
+  @override
+  String get scale => 'Scale';
+
+  @override
+  String get reverb => 'Reverb';
+
+  @override
+  String get master => 'Master volume';
+
+  @override
+  String get maxConnection => 'Max connection';
+
+  @override
+  String get maxHost => 'IP address of the computer running Max';
+
+  @override
+  String get scaleBac => 'Bắc';
+
+  @override
+  String get scaleNam => 'Nam';
+
+  @override
+  String get scaleTayNguyen => 'Tây Nguyên';
+
+  @override
+  String get scaleUnlocked => 'Free';
+
+  @override
+  String get hintSwipe => 'Touch and swipe your finger to play.';
+
+  @override
+  String get hintGotIt => 'Got it';
+
+  @override
+  String get instrumentPlaceholder => 'The instrument will go here';
+
+  @override
+  String get openCard => 'Open card';
+}
