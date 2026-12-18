@@ -130,6 +130,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openCard => 'Open card';
 
   @override
+  String loadingProgress(int percent) {
+    return '$percent% ready';
+  }
+
+  @override
   String get loading => 'Getting the instruments ready…';
 
   @override

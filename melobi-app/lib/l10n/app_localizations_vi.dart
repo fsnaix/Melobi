@@ -129,6 +129,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openCard => 'Xem thẻ';
 
   @override
+  String loadingProgress(int percent) {
+    return 'Đã tải $percent%';
+  }
+
+  @override
   String get loading => 'Đang chuẩn bị nhạc cụ…';
 
   @override

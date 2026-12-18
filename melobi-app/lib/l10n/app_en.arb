@@ -40,6 +40,8 @@
   "hintGotIt": "Got it",
   "instrumentPlaceholder": "The instrument will go here",
   "openCard": "Open card",
+  "loadingProgress": "{percent}% ready",
+  "@loadingProgress": {"placeholders": {"percent": {"type": "int"}}},
   "loading": "Getting the instruments ready…",
   "soundError": "Sound could not start on this device.",
   "volume": "Volume",

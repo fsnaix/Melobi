@@ -338,6 +338,12 @@ abstract class AppLocalizations {
   /// **'Xem thẻ'**
   String get openCard;
 
+  /// No description provided for @loadingProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tải {percent}%'**
+  String loadingProgress(int percent);
+
   /// No description provided for @loading.
   ///
   /// In vi, this message translates to:

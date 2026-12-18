@@ -37,7 +37,10 @@ build() { # name, cmake args...
 for target in $TARGETS; do
   case "$target" in
   host)
-    build host
+    # macOS: arm64, runs on macOS 12 or newer. Copied into the plugin's macos/
+    # folder, which Flutter bundles into the app.
+    build host -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DCMAKE_OSX_ARCHITECTURES=arm64
+    cp "$WORK/host/libsfizz_engine.dylib" "$ROOT/macos/libsfizz_engine.dylib"
     ;;
   android)
     : "${ANDROID_NDK_HOME:?Set ANDROID_NDK_HOME to the NDK folder}"

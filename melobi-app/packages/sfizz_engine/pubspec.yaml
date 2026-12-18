@@ -1,5 +1,5 @@
 name: sfizz_engine
-description: Plays SFZ instruments on Android and iOS with the sfizz engine.
+description: Plays SFZ instruments on Android, iOS and macOS with the sfizz engine.
 version: 0.1.0
 publish_to: none
 
@@ -23,4 +23,6 @@ flutter:
       android:
         ffiPlugin: true
       ios:
+        ffiPlugin: true
+      macos:
         ffiPlugin: true

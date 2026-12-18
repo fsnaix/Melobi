@@ -83,7 +83,12 @@ DynamicLibrary _open() {
     return DynamicLibrary.open('sfizz_engine.framework/sfizz_engine');
   }
   if (Platform.isAndroid) return DynamicLibrary.open('libsfizz_engine.so');
-  throw UnsupportedError('sfizz_engine supports Android and iOS');
+  if (Platform.isMacOS) {
+    // CocoaPods copies the dylib into Melobi.app/Contents/Frameworks, which is
+    // on the app's rpath.
+    return DynamicLibrary.open('libsfizz_engine.dylib');
+  }
+  throw UnsupportedError('sfizz_engine supports Android, iOS and macOS');
 }
 
 class _Native {
