@@ -57,10 +57,15 @@ class _InstrumentScreenState extends State<InstrumentScreen> {
           Row(
             children: [
               Text(l.freeScale, style: TextStyle(color: onField)),
+              // The global Unlocked scale already frees every instrument, so
+              // the switch then shows on and cannot be changed (see
+              // `stepToMidi`). The backend follows the store.
               Switch(
                 key: const Key('free-scale'),
-                value: s.freeScale(id),
-                onChanged: (v) => s.setFreeScale(id, v),
+                value: s.freeScale(id) || s.scale == ScaleId.unlocked,
+                onChanged: s.scale == ScaleId.unlocked
+                    ? null
+                    : (v) => s.setFreeScale(id, v),
               ),
             ],
           ),

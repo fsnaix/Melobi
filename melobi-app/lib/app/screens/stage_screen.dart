@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../adaptive_scaffold.dart';
+import '../backend/backend_controller.dart';
 import '../routes.dart';
 import '../theme/tokens.dart';
 
@@ -16,11 +17,14 @@ class StageScreen extends StatefulWidget {
 }
 
 class _StageScreenState extends State<StageScreen> {
-  bool _playing = false;
+  // Used only when there is no backend (tests of the shell alone).
+  bool _localPlaying = false;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final backend = BackendScope.maybeOf(context);
+    final playing = backend?.playing ?? _localPlaying;
     final t = context.tokens;
     return LandscapeLock(
       child: AdaptiveScaffold(
@@ -61,9 +65,11 @@ class _StageScreenState extends State<StageScreen> {
               padding: EdgeInsets.all(t.spaceMd),
               child: FilledButton.icon(
                 key: const Key('band-toggle'),
-                onPressed: () => setState(() => _playing = !_playing),
-                icon: Icon(_playing ? Icons.stop : Icons.play_arrow),
-                label: Text(_playing ? l.bandStop : l.bandPlay),
+                onPressed: () => backend != null
+                    ? backend.setBandPlaying(!playing)
+                    : setState(() => _localPlaying = !playing),
+                icon: Icon(playing ? Icons.stop : Icons.play_arrow),
+                label: Text(playing ? l.bandStop : l.bandPlay),
               ),
             ),
           ],
