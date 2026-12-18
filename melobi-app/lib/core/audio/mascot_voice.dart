@@ -24,6 +24,12 @@ class VoiceLines {
     'mascotTouch',
     'playerNeedHelp',
     'playerShowWhere',
+    'factBau',
+    'factTranh',
+    'factSao',
+    'factTrung',
+    'factTrong',
+    'factGong',
   ];
   static const langs = ['vi', 'en'];
 
@@ -31,7 +37,7 @@ class VoiceLines {
   static int? note(String lang, String key) {
     final l = langs.indexOf(lang), k = keys.indexOf(key);
     if (l < 0 || k < 0) return null;
-    return 36 + l * 16 + k;
+    return 36 + l * 24 + k;
   }
 
   /// Copies the lines out of the app into [dir] and writes `voice.sfz`.

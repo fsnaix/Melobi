@@ -113,3 +113,6 @@ time,name,model,quality,cost_usd,status,refs,prompt
 2026-12-18T08:51:25,vi_playerNeedHelp,google/gemini-3.8-flash-tts,Leda,0,ok,,Bạn có cần giúp không?
 2026-12-18T08:51:27,en_playerShowWhere,google/gemini-3.8-flash-tts,Leda,0,ok,,Touch the yellow spots!
 2026-12-18T08:51:30,voice batch total,,,0.005572,ok,,12 lines
+2026-12-18T08:54:16,vi_factTrong,google/gemini-3.8-flash-tts,Leda,0,ok,,Trống cơm có tên như vậy vì người ta dán một chút cơm lên mặt trống để chỉnh tiếng. Bạn vỗ bằng tay nhé!
+2026-12-18T08:54:16,vi_factSao,google/gemini-3.8-flash-tts,Leda,0,ok,,"Sáo trúc làm từ ống tre. Bạn thổi ngang qua lỗ thổi, rồi bịt các lỗ bấm để đổi nốt nhạc."
+2026-12-18T08:54:16,vi_factTranh,google/gemini-3.8-flash-tts,Leda,0,ok,,"Đàn tranh có mười sáu dây. Mỗi dây đứng trên một con nhạn nhỏ, gảy vào nghe trong như suối chảy."
