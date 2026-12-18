@@ -9,22 +9,20 @@ import 'instrument_surface.dart';
 /// the note, where along the tube it is hit gives the strength.
 ///
 /// The picture (1280x1280, square) stands the instrument upright like a
-/// ladder: 14 horizontal tubes hang from two ropes, longest at the bottom,
-/// each sloping down a little to the right (about 0.13 px per px). The Max
-/// photo `photo.trung.png` (canonical 540x304) has 11 tubes, longest at the
-/// top, and `trungY` gives them steps 0 (longest, lowest) to 10. Here the
-/// bottom 11 tubes are steps 0..10 going up, so the longest is still the
-/// lowest note; the 3 shortest tubes at the top have no Max counterpart and
-/// play the top step too, so a child's tap never lands on a dead tube.
+/// ladder with exactly 11 tubes, the same number as the Max photo
+/// `photo.trung.png` (canonical 540x304), where `trungY` gives the tubes
+/// steps 0 (longest, lowest) to 10. Here tube 0 is the longest, at the
+/// bottom, so the musical order is the same.
 ///
-/// Measured on the picture, per tube from the bottom: the centre-line y at
-/// x=700 ([_y700]), and the left and right ends ([_left], [_right]). A touch
-/// takes the tube whose centre line is nearest vertically, anywhere up to
-/// half the gap to the next tube (so the whole gap between thin tubes
-/// counts), and within 25 px of the tube's ends. Canonical y is the middle
-/// of that step's band in `trungY` (so the same step plays); canonical x runs
-/// along the tube so its middle is canonical 220 (velocity 120) and its ends
-/// are 0 and 440 (velocity 79).
+/// Measured from the picture's alpha channel (tracing each tube's centre line
+/// past the rope lashings): per tube from the bottom, the centre-line y at
+/// x=700 ([_y700]), its slope ([_slopes]; the tubes fan out a little in the
+/// photo's perspective) and its left and right ends ([_left], [_right]; the
+/// upper tubes end at the post). A touch takes the tube whose centre line is
+/// nearest vertically, anywhere up to half the gap to the next tube, and
+/// within 25 px of its ends. Canonical y is the middle of that step's band in
+/// `trungY`; canonical x runs along the tube so its middle is canonical 220
+/// (velocity 120) and its ends 0 and 440.
 class TrungSurface extends InstrumentSurface {
   const TrungSurface();
 
@@ -36,38 +34,43 @@ class TrungSurface extends InstrumentSurface {
 
   /// Tube centre-line y at x=700, bottom (longest) to top (shortest).
   static const List<double> _y700 = [
-    820, 745, 677, 612, 550, 490, 432, 373, 318, 264, 213, 163, 110, 61,
+    786, 707, 636, 567, 498, 431, 365, 299, 237, 176, 115,
+  ];
+  static const List<double> _slopes = [
+    0.161, 0.125, 0.086, 0.051, 0.015, -0.024, -0.026, -0.048, -0.071,
+    -0.107, -0.117,
   ];
   static const List<double> _left = [
-    410, 447, 473, 496, 518, 540, 558, 575, 593, 608, 630, 647, 660, 668,
+    389, 430, 457, 484, 508, 529, 550, 568, 583, 598, 613,
   ];
   static const List<double> _right = [
-    915, 878, 862, 850, 832, 815, 805, 805, 805, 802, 802, 802, 805, 840,
+    923, 883, 865, 853, 835, 832, 817, 817, 817, 817, 817,
   ];
 
   /// Half the tube's thickness (for drawing feedback).
   static const List<double> _half = [
-    31, 29, 27, 26, 25, 24, 22, 21, 20, 19, 18, 17, 16, 15,
+    32, 31, 29, 28, 27, 27, 26, 25, 25, 24, 24,
   ];
 
-  static const double _slope = 0.13;
-  static const int tubeCount = 14;
+  static const int tubeCount = 11;
 
-  /// Steps of the 11 musical tubes; the 3 on top repeat the highest.
-  static int stepOf(int tube) => math.min(tube, 10);
+  /// One tube, one step.
+  static int stepOf(int tube) => tube;
 
-  static double _cy(int tube, double x) => _y700[tube] + _slope * (x - 700);
+  static double _cy(int tube, double x) =>
+      _y700[tube] + _slopes[tube] * (x - 700);
 
   /// Middle canonical pixel row of each step's band in [trungY].
   static const List<int> _bandRow = [
     14, 44, 76, 107, 135, 160, 185, 211, 237, 262, 290,
   ];
 
+  /// Marks sit between the two rope lashings, about a third along the tube.
   @override
   List<Offset> get marks => [
-        for (var k = 0; k < 11; k++)
-          Offset((_left[k] + _right[k]) / 2,
-              _cy(k, (_left[k] + _right[k]) / 2)),
+        for (var k = 0; k < tubeCount; k++)
+          Offset(_left[k] + 0.35 * (_right[k] - _left[k]),
+              _cy(k, _left[k] + 0.35 * (_right[k] - _left[k]))),
       ];
 
   @override
@@ -104,8 +107,11 @@ class TrungSurface extends InstrumentSurface {
   Offset? toCanonical(Offset p) {
     final k = tubeAt(p);
     if (k == null) return null;
-    final u = ((p.dx - _left[k]) / (_right[k] - _left[k])).clamp(0.0, 1.0);
-    final x = (220 + (u - 0.5) * 440) / surfaceWidth;
+    // Strongest at the mark (between the ropes, where a player strikes),
+    // softer towards either end.
+    final len = _right[k] - _left[k];
+    final u = ((p.dx - (_left[k] + 0.35 * len)) / len).clamp(-0.5, 0.5);
+    final x = (220 + u * 440) / surfaceWidth;
     final y = (_bandRow[stepOf(k)] + 0.5) / surfaceHeight;
     return Offset(x, y);
   }

@@ -24,13 +24,7 @@ void main() {
     }
   });
 
-  test('the three short top tubes play the top step', () {
-    for (var k = 11; k < TrungSurface.tubeCount; k++) {
-      expect(TrungSurface.stepOf(k), 10);
-    }
-  });
-
-  test('velocity is strongest at a tube centre and softer at its ends', () {
+  test('velocity is strongest at the mark and softer at its ends', () {
     for (final m in s.marks) {
       final centre = _velocity(s.toCanonical(m)!);
       expect(centre, 120);

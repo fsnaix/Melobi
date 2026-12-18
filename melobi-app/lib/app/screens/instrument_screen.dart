@@ -416,17 +416,26 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                       onPressed: () => Navigator.maybePop(context),
                     ),
                     SizedBox(width: t.spaceMd),
-                    NameCartouche(name: name),
-                    SizedBox(width: t.spaceSm),
-                    SealButton(
-                      key: const Key('open-card'),
-                      icon: Icons.info_rounded,
-                      tooltip: l.openCard,
-                      color: t.leaf,
-                      onPressed: () =>
-                          Navigator.pushNamed(context, Routes.card(id)),
+                    // Name and card button shrink together on small phones.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            NameCartouche(name: name),
+                            SizedBox(width: t.spaceSm),
+                            _CardPill(
+                              label: l.openCard,
+                              onPressed: () => Navigator.pushNamed(
+                                  context, Routes.card(id)),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    const Spacer(),
+                    SizedBox(width: t.spaceSm),
                     _FreeScale(
                       label: l.freeScale,
                       value: s.freeScale(id) || s.scale == ScaleId.unlocked,
@@ -583,7 +592,50 @@ class _FeedbackPainter extends CustomPainter {
   bool shouldRepaint(_FeedbackPainter old) => true;
 }
 
-/// Free scale: a printed switch with a music note, no words on screen.
+/// The way to the instrument's card: a leaf-green printed pill with its name.
+class _CardPill extends StatelessWidget {
+  const _CardPill({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Material(
+      color: t.leaf,
+      shape: StadiumBorder(side: BorderSide(color: t.printInk, width: 3)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('open-card'),
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: t.childTouch),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 18, 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.auto_stories_rounded, color: t.paper, size: 28),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontFamily: MelobiTokens.displayFont,
+                    fontVariations: MelobiTokens.displayWeight(800),
+                    fontSize: 20,
+                    color: t.paper,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Free scale: a printed switch with a music note and its name.
 class _FreeScale extends StatelessWidget {
   const _FreeScale({
     required this.label,
@@ -609,7 +661,17 @@ class _FreeScale extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.music_note_rounded, color: t.sonRed, size: 30),
+            Icon(Icons.music_note_rounded, color: t.sonRed, size: 28),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: MelobiTokens.displayFont,
+                fontVariations: MelobiTokens.displayWeight(700),
+                fontSize: 18,
+                color: t.printInk,
+              ),
+            ),
             Semantics(
               label: label,
               child: Switch(
