@@ -7,9 +7,9 @@ import 'package:flutter/semantics.dart';
 import '../../core/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/animated_character.dart';
-import '../../ui/character/mascot_figure.dart';
 import '../../ui/stage/play_seal.dart';
 import '../../ui/stage/stage_layout.dart';
+import '../../ui/stage/talking_mascot.dart';
 import '../adaptive_scaffold.dart';
 import '../backend/backend_controller.dart';
 import '../routes.dart';
@@ -41,6 +41,18 @@ class _StageScreenState extends State<StageScreen>
     for (final id in InstrumentId.values) id: CharacterController(),
   };
   MelobiBackend? _listening;
+  final GlobalKey<TalkingMascotState> _mascot = GlobalKey();
+  Timer? _greeting;
+
+  @override
+  void initState() {
+    super.initState();
+    // Melobi says hello shortly after the stage appears.
+    _greeting = Timer(const Duration(milliseconds: 700), () {
+      final m = _mascot.currentState;
+      if (m != null && mounted) m.say(AppLocalizations.of(context).mascotHello);
+    });
+  }
   StreamSubscription<BackendEvent>? _events;
 
   InstrumentId? _dragId;
@@ -80,6 +92,7 @@ class _StageScreenState extends State<StageScreen>
 
   @override
   void dispose() {
+    _greeting?.cancel();
     _events?.cancel();
     _steps.close();
     for (final c in _chars.values) {
@@ -105,6 +118,7 @@ class _StageScreenState extends State<StageScreen>
   void _toggleBand() {
     final on = !_playing;
     if (on && _stage.isEmpty) {
+      _mascot.currentState?.say(AppLocalizations.of(context).mascotDrag);
       if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
         _hop.forward(from: 0);
       }
@@ -218,12 +232,16 @@ class _StageScreenState extends State<StageScreen>
                 Positioned(
                   right: insets.right + box.maxWidth * 0.015,
                   bottom: math.max(insets.bottom, box.maxHeight * 0.02),
-                  child: _Hop(
-                    hop: _hop,
-                    lift: lay.mascotHeight * 0.12,
-                    child: ExcludeSemantics(
-                      child: MascotFigure(height: lay.mascotHeight),
-                    ),
+                  child: TalkingMascot(
+                    key: _mascot,
+                    height: lay.mascotHeight,
+                    name: l.mascotName,
+                    lines: [
+                      l.mascotHello,
+                      l.mascotDrag,
+                      l.mascotPlay,
+                      l.mascotTouch,
+                    ],
                   ),
                 ),
                 // Settings, top right on the curtain.

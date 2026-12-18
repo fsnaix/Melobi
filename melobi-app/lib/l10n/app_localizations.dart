@@ -152,6 +152,36 @@ abstract class AppLocalizations {
   /// **'Chơi nhạc cụ này'**
   String get openInstrument;
 
+  /// No description provided for @mascotHello.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào bạn nhỏ!'**
+  String get mascotHello;
+
+  /// No description provided for @mascotDrag.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kéo bạn lên sân khấu nhé!'**
+  String get mascotDrag;
+
+  /// No description provided for @mascotPlay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bấm con dấu đỏ để chơi nhạc nào!'**
+  String get mascotPlay;
+
+  /// No description provided for @mascotTouch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm vào bạn để chơi đàn nhé!'**
+  String get mascotTouch;
+
+  /// No description provided for @mascotName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nốt nhạc Melobi'**
+  String get mascotName;
+
   /// No description provided for @settings.
   ///
   /// In vi, this message translates to:

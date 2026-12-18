@@ -36,6 +36,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openInstrument => 'Play this instrument';
 
   @override
+  String get mascotHello => 'Hi there, little friend!';
+
+  @override
+  String get mascotDrag => 'Drag a friend up onto the stage!';
+
+  @override
+  String get mascotPlay => 'Press the red seal to play!';
+
+  @override
+  String get mascotTouch => 'Touch a friend to play their instrument!';
+
+  @override
+  String get mascotName => 'Melobi the music note';
+
+  @override
   String get settings => 'Settings';
 
   @override

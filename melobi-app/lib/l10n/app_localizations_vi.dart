@@ -36,6 +36,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get openInstrument => 'Chơi nhạc cụ này';
 
   @override
+  String get mascotHello => 'Chào bạn nhỏ!';
+
+  @override
+  String get mascotDrag => 'Kéo bạn lên sân khấu nhé!';
+
+  @override
+  String get mascotPlay => 'Bấm con dấu đỏ để chơi nhạc nào!';
+
+  @override
+  String get mascotTouch => 'Chạm vào bạn để chơi đàn nhé!';
+
+  @override
+  String get mascotName => 'Nốt nhạc Melobi';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

@@ -44,4 +44,20 @@ void main() {
           greaterThan(stageLine(tester)));
     });
   }
+
+  testWidgets('Melobi greets, and talks when touched', (tester) async {
+    await pump(tester, const Size(1280, 800));
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.text('Chào bạn nhỏ!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 300)); // fade out
+    expect(find.text('Chào bạn nhỏ!'), findsNothing);
+    await tester.tap(find.byKey(const Key('mascot')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Chào bạn nhỏ!'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('mascot')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Kéo bạn lên sân khấu nhé!'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
 }
