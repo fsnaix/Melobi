@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:melobi/app/backend/backend_controller.dart';
 import 'package:melobi/app/settings/settings_store.dart';
-import 'package:melobi/core/backend.dart';
 import 'package:melobi/core/local_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
