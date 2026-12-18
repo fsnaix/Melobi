@@ -60,6 +60,66 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playerHelpLabel => 'Nhờ giúp đỡ';
 
   @override
+  String get patternA => 'Điệu 1';
+
+  @override
+  String get patternB => 'Điệu 2';
+
+  @override
+  String get patternMine => 'Điệu của bạn';
+
+  @override
+  String get changePattern => 'Đổi điệu';
+
+  @override
+  String get cardListen => 'Nghe thử';
+
+  @override
+  String get cardReadFact => 'Nghe kể';
+
+  @override
+  String get factBau =>
+      'Đàn bầu chỉ có một dây thôi! Tay phải chạm nhẹ vào dây, tay trái uốn cần đàn cho nốt nhạc lượn lên lượn xuống.';
+
+  @override
+  String get factTranh =>
+      'Đàn tranh có mười sáu dây. Mỗi dây đứng trên một con nhạn nhỏ, gảy vào nghe trong như suối chảy.';
+
+  @override
+  String get factSao =>
+      'Sáo trúc làm từ ống tre. Bạn thổi ngang qua lỗ thổi, rồi bịt các lỗ bấm để đổi nốt nhạc.';
+
+  @override
+  String get factTrung =>
+      'Đàn t\'rưng của Tây Nguyên làm bằng những ống tre dài ngắn khác nhau. Ống dài kêu trầm, ống ngắn kêu thanh.';
+
+  @override
+  String get factTrong =>
+      'Trống cơm có tên như vậy vì người ta dán một chút cơm lên mặt trống để chỉnh tiếng. Bạn vỗ bằng tay nhé!';
+
+  @override
+  String get factGong =>
+      'Cồng chiêng bằng đồng của đồng bào Tây Nguyên. Mỗi người giữ một chiếc, cả nhóm cùng đánh thành bài.';
+
+  @override
+  String get regionBau => 'Miền Bắc';
+
+  @override
+  String get regionTranh => 'Khắp Việt Nam';
+
+  @override
+  String get regionSao => 'Làng quê Bắc Bộ';
+
+  @override
+  String get regionTrung => 'Tây Nguyên';
+
+  @override
+  String get regionTrong => 'Đồng bằng Bắc Bộ';
+
+  @override
+  String get regionGong => 'Tây Nguyên';
+
+  @override
   String get settings => 'Cài đặt';
 
   @override

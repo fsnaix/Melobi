@@ -200,6 +200,114 @@ abstract class AppLocalizations {
   /// **'Nhờ giúp đỡ'**
   String get playerHelpLabel;
 
+  /// No description provided for @patternA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điệu 1'**
+  String get patternA;
+
+  /// No description provided for @patternB.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điệu 2'**
+  String get patternB;
+
+  /// No description provided for @patternMine.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điệu của bạn'**
+  String get patternMine;
+
+  /// No description provided for @changePattern.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi điệu'**
+  String get changePattern;
+
+  /// No description provided for @cardListen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghe thử'**
+  String get cardListen;
+
+  /// No description provided for @cardReadFact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghe kể'**
+  String get cardReadFact;
+
+  /// No description provided for @factBau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đàn bầu chỉ có một dây thôi! Tay phải chạm nhẹ vào dây, tay trái uốn cần đàn cho nốt nhạc lượn lên lượn xuống.'**
+  String get factBau;
+
+  /// No description provided for @factTranh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đàn tranh có mười sáu dây. Mỗi dây đứng trên một con nhạn nhỏ, gảy vào nghe trong như suối chảy.'**
+  String get factTranh;
+
+  /// No description provided for @factSao.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáo trúc làm từ ống tre. Bạn thổi ngang qua lỗ thổi, rồi bịt các lỗ bấm để đổi nốt nhạc.'**
+  String get factSao;
+
+  /// No description provided for @factTrung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đàn t\'rưng của Tây Nguyên làm bằng những ống tre dài ngắn khác nhau. Ống dài kêu trầm, ống ngắn kêu thanh.'**
+  String get factTrung;
+
+  /// No description provided for @factTrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trống cơm có tên như vậy vì người ta dán một chút cơm lên mặt trống để chỉnh tiếng. Bạn vỗ bằng tay nhé!'**
+  String get factTrong;
+
+  /// No description provided for @factGong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cồng chiêng bằng đồng của đồng bào Tây Nguyên. Mỗi người giữ một chiếc, cả nhóm cùng đánh thành bài.'**
+  String get factGong;
+
+  /// No description provided for @regionBau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miền Bắc'**
+  String get regionBau;
+
+  /// No description provided for @regionTranh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khắp Việt Nam'**
+  String get regionTranh;
+
+  /// No description provided for @regionSao.
+  ///
+  /// In vi, this message translates to:
+  /// **'Làng quê Bắc Bộ'**
+  String get regionSao;
+
+  /// No description provided for @regionTrung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây Nguyên'**
+  String get regionTrung;
+
+  /// No description provided for @regionTrong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng bằng Bắc Bộ'**
+  String get regionTrong;
+
+  /// No description provided for @regionGong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tây Nguyên'**
+  String get regionGong;
+
   /// No description provided for @settings.
   ///
   /// In vi, this message translates to:

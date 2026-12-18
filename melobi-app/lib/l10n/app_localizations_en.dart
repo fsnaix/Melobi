@@ -60,6 +60,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerHelpLabel => 'Ask for help';
 
   @override
+  String get patternA => 'Pattern 1';
+
+  @override
+  String get patternB => 'Pattern 2';
+
+  @override
+  String get patternMine => 'Your own pattern';
+
+  @override
+  String get changePattern => 'Change pattern';
+
+  @override
+  String get cardListen => 'Listen';
+
+  @override
+  String get cardReadFact => 'Read to me';
+
+  @override
+  String get factBau =>
+      'The đàn bầu has just one string! One hand touches the string lightly, the other bends the rod so the notes slide up and down.';
+
+  @override
+  String get factTranh =>
+      'The đàn tranh has sixteen strings. Each one stands on a little bridge shaped like a bird, and sounds as clear as a stream.';
+
+  @override
+  String get factSao =>
+      'The sáo trúc is a bamboo flute. You blow across the blowing hole and cover the finger holes to change the note.';
+
+  @override
+  String get factTrung =>
+      'The đàn t\'rưng from the Central Highlands is made of bamboo tubes, long and short. Long tubes sound low, short tubes sound high.';
+
+  @override
+  String get factTrong =>
+      'The trống cơm is called the rice drum because a little cooked rice is pressed on its skin to tune it. You play it with your hands!';
+
+  @override
+  String get factGong =>
+      'Cồng chiêng are bronze gongs of the Central Highlands. Each player holds one gong, and together they make the music.';
+
+  @override
+  String get regionBau => 'Northern Vietnam';
+
+  @override
+  String get regionTranh => 'All over Vietnam';
+
+  @override
+  String get regionSao => 'Villages of the north';
+
+  @override
+  String get regionTrung => 'Central Highlands';
+
+  @override
+  String get regionTrong => 'Red River Delta';
+
+  @override
+  String get regionGong => 'Central Highlands';
+
+  @override
   String get settings => 'Settings';
 
   @override
