@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' show sqrt;
 
 import 'package:path_provider/path_provider.dart';
 import 'package:sfizz_engine/sfizz_engine.dart';
@@ -139,9 +140,11 @@ class SfizzVoiceSink implements VoiceSink {
     _engine?.bend(_slot(id), (semitones / range).clamp(-1.0, 1.0));
   }
 
+  /// Max multiplies the sáo's audio by the breath level (linear gain). sfizz's
+  /// default CC 11 gain is the square of the CC value, so send the square root.
   @override
   void expression(InstrumentId id, double level) =>
-      _engine?.cc(_slot(id), expressionCc, level.clamp(0.0, 1.0));
+      _engine?.cc(_slot(id), expressionCc, sqrt(level.clamp(0.0, 1.0)));
 
   @override
   void setVolume(InstrumentId id, int value) =>

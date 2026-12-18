@@ -233,6 +233,22 @@ void main() {
       expect(engine.stats.droppedEvents, 0);
     }, skip: skipEngine ?? skipAssets);
 
+    test('sáo breath is a linear gain, as in Max (0.5 -> half level)',
+        () async {
+      await loaded();
+      double level(double breath) {
+        sink.allNotesOff(InstrumentId.sao);
+        engine.render(rate);
+        sink.expression(InstrumentId.sao, breath);
+        sink.noteOn(InstrumentId.sao, 76, 100);
+        return rms(engine.render(rate ~/ 2));
+      }
+
+      final full = level(1);
+      expect(level(0.5) / full, closeTo(0.5, 0.06));
+      expect(level(0.15) / full, closeTo(0.15, 0.03));
+    }, skip: skipEngine ?? skipAssets);
+
     test('calls before load are ignored, load twice is one load', () async {
       sink.noteOn(InstrumentId.bau, 76, 100);
       sink.setVolume(InstrumentId.bau, 50);
