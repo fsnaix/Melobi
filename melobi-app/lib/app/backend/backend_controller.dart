@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/audio/instrument_assets.dart' show LoadProgress;
 import '../../core/backend.dart';
 import '../../core/local_backend.dart';
+import '../../core/music/looper.dart';
 import '../../core/max/max_backend.dart';
 import '../settings/settings_store.dart';
 
@@ -137,6 +138,18 @@ class BackendController extends ChangeNotifier {
     for (final e in _sources.entries) {
       backend.setSource(e.key, e.value);
     }
+  }
+
+  /// The 32 sixteenth steps of [id]'s loop [source] (true where a note
+  /// falls), read from the device engine's loop table: the same patterns
+  /// Max plays.
+  List<bool> patternOf(InstrumentId id, LoopSource source) {
+    final table = local.engine.engine(id).looper.table;
+    final base = source.index * Looper.loopSteps;
+    return [
+      for (var i = 0; i < Looper.loopSteps; i++)
+        table.lookup(base + i).isNotEmpty,
+    ];
   }
 
   /// The stage's play seal: the loops of the players on stage, and the clock.

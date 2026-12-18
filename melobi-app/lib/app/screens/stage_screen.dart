@@ -7,7 +7,7 @@ import 'package:flutter/semantics.dart';
 import '../../core/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/animated_character.dart';
-import '../../ui/stage/pattern_seal.dart';
+import '../../ui/stage/pattern_strip.dart';
 import '../../ui/stage/play_seal.dart';
 import '../../ui/stage/stage_layout.dart';
 import '../../ui/stage/talking_mascot.dart';
@@ -360,12 +360,16 @@ class _StageScreenState extends State<StageScreen>
     );
   }
 
-  /// The seal in front of a stage player's feet. Its own hit target, drawn
-  /// above the player, so it never starts a drag or opens the instrument.
+  /// The rhythm strip in front of a stage player's feet: its loop's beats,
+  /// lit in time while the band plays; touch to switch pattern. Its own hit
+  /// target, drawn above the player, so it never starts a drag or opens the
+  /// instrument.
   Widget _patternSeal(StageLayout lay, InstrumentId id, AppLocalizations l) {
-    final d = math.max(lay.stagePlayerHeight * 0.2, 48.0);
+    final w = math.max(lay.stageSpacing * 0.96, 96.0);
+    const h = 48.0;
     final feet = lay.stageFeet(id);
-    final source = _ctl?.sourceOf(id) ?? _localSources[id]!;
+    final c = _ctl;
+    final source = c?.sourceOf(id) ?? _localSources[id]!;
     final name = switch (source) {
       LoopSource.a => l.patternA,
       LoopSource.b => l.patternB,
@@ -373,19 +377,18 @@ class _StageScreenState extends State<StageScreen>
     };
     return Positioned(
       key: ValueKey('pattern-slot-${id.name}'),
-      left: feet.dx - d / 2,
-      top: feet.dy - d * 0.3,
-      width: d,
-      height: d,
-      child: PatternSeal(
+      left: feet.dx - w / 2,
+      top: feet.dy - h * 0.2,
+      width: w,
+      height: h,
+      child: PatternStrip(
         key: Key('pattern-${id.name}'),
         id: id,
-        source: source,
-        diameter: d,
+        pattern: c?.patternOf(id, source) ?? List.filled(32, false),
+        steps: _playing ? _steps.stream : null,
         label: l.changePattern,
         value: name,
         onPressed: () {
-          final c = _ctl;
           if (c != null) {
             c.cycleSource(id);
           } else {

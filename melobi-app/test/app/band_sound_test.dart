@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:melobi/app/backend/backend_controller.dart';
 import 'package:melobi/app/settings/settings_store.dart';
+import 'package:melobi/core/backend.dart';
 import 'package:melobi/core/local_backend.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,4 +41,19 @@ void main() {
     expect(ons, isNotEmpty);
     await c.shutdown();
   }, timeout: const Timeout(Duration(seconds: 20)));
+
+  test('the stage strip shows the real loop of each pattern', () async {
+    SharedPreferences.setMockInitialValues({});
+    final settings = await SettingsStore.load();
+    final local = LocalBackend(sink: FakeSink(), scheduler: FakeScheduler());
+    final c = BackendController(settings: settings, local: local);
+    await c.start();
+    String strip(List<bool> p) => p.map((on) => on ? 'x' : '.').join();
+    expect(strip(c.patternOf(InstrumentId.bau, LoopSource.a)),
+        'x.......x.....x.x.....x.x.......');
+    expect(strip(c.patternOf(InstrumentId.gong, LoopSource.b)),
+        'x.....x.....x...x.....x.....x...');
+    expect(c.patternOf(InstrumentId.bau, LoopSource.mine), everyElement(false));
+    await c.shutdown();
+  });
 }
