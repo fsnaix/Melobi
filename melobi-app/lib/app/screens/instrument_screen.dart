@@ -84,6 +84,13 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     if (_offeredHelp) return;
     _idle = Timer(const Duration(seconds: 7), () {
       if (!mounted) return;
+      // Only when this screen is the one showing (not under a card), and
+      // never over another line still being spoken.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true) ||
+          (MascotVoice.instance?.speaking ?? false)) {
+        _restartIdle();
+        return;
+      }
       _offeredHelp = true;
       _speak(AppLocalizations.of(context).playerNeedHelp, 'playerNeedHelp');
     });

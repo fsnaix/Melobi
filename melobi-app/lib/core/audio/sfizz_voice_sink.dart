@@ -187,7 +187,15 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
     if (n == null) return;
     _engine?.allOff(voiceSlot);
     _engine?.noteOn(voiceSlot, n, 120);
+    final secs = VoiceLines.seconds[n] ?? 3;
+    _speakingUntil = DateTime.now()
+        .add(Duration(milliseconds: (secs * 1000).round()));
   }
+
+  DateTime _speakingUntil = DateTime(0);
+
+  @override
+  bool get speaking => DateTime.now().isBefore(_speakingUntil);
 
   @override
   void click({required bool accent}) => _engine?.noteOn(

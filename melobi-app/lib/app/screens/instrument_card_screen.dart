@@ -147,13 +147,19 @@ class _InstrumentCardScreenState extends State<InstrumentCardScreen> {
                 top: insets.top + barH + pad * 0.5,
                 bottom: math.max(insets.bottom, pad),
                 right: insets.right + right + pad * 2,
-                child: _PrintFrame(
-                  child: Padding(
-                    padding: EdgeInsets.all(pad),
-                    child: Image.asset(
-                      _surface.image,
-                      fit: BoxFit.contain,
-                      semanticLabel: instrumentNames[id],
+                child: Center(
+                  // The frame hugs the picture (a flute is long and thin).
+                  child: AspectRatio(
+                    aspectRatio: _surface.imageSize.aspectRatio,
+                    child: _PrintFrame(
+                      child: Padding(
+                        padding: EdgeInsets.all(pad),
+                        child: Image.asset(
+                          _surface.image,
+                          fit: BoxFit.contain,
+                          semanticLabel: instrumentNames[id],
+                        ),
+                      ),
                     ),
                   ),
                 ),
