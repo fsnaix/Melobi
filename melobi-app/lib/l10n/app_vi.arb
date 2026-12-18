@@ -40,6 +40,8 @@
   "hintGotIt": "Đã hiểu",
   "instrumentPlaceholder": "Nhạc cụ sẽ ở đây",
   "openCard": "Xem thẻ",
+  "loadingProgress": "Đã tải {percent}%",
+  "@loadingProgress": {"placeholders": {"percent": {"type": "int"}}},
   "loading": "Đang chuẩn bị nhạc cụ…",
   "soundError": "Không mở được âm thanh trên máy này.",
   "volume": "Âm lượng",

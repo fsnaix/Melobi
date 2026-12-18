@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../l10n/app_localizations.dart';
 import 'backend/backend_controller.dart';
+import 'backend/loading_splash.dart';
 import 'routes.dart';
 import 'settings/settings_scope.dart';
 import 'settings/settings_store.dart';
@@ -49,8 +50,7 @@ class MelobiApp extends StatelessWidget {
   }
 }
 
-/// Plain loading screen until the instruments are ready. The real design
-/// comes later.
+/// Shows [LoadingSplash] until the instruments are ready.
 class _Splash extends StatelessWidget {
   const _Splash({required this.child});
   final Widget child;
@@ -70,21 +70,6 @@ class _Splash extends StatelessWidget {
           ? child
           : Column(children: [Material(child: banner), Expanded(child: child)]);
     }
-    return Material(
-      key: const Key('splash'),
-      child: Center(
-        child: SizedBox(
-          width: 320,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l.loading),
-              const SizedBox(height: 16),
-              LinearProgressIndicator(value: b.progress),
-            ],
-          ),
-        ),
-      ),
-    );
+    return LoadingSplash(progress: b.progress);
   }
 }
