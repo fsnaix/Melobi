@@ -8,6 +8,7 @@ import 'package:sfizz_engine/sfizz_engine.dart';
 import '../backend.dart';
 import '../voice_sink.dart';
 import 'click_sound.dart';
+import 'dev_mute.dart';
 import 'instrument_assets.dart';
 
 export 'instrument_assets.dart' show LoadProgress, LoadStage;
@@ -61,7 +62,11 @@ class SfizzVoiceSink implements VoiceSink {
   /// The engine once [load] has begun. For tests.
   SfizzEngine? get engine => _engine;
 
-  static SfizzEngine _openLive() => SfizzEngine.open()..start();
+  static SfizzEngine _openLive() {
+    logSoundMode();
+    if (melobiSoundMuted) return SfizzEngine.openOffline(); // no audio device
+    return SfizzEngine.open()..start();
+  }
 
   static Future<Directory> _defaultStorage() async {
     final base = await getApplicationSupportDirectory();
