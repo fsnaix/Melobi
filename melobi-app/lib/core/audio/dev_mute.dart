@@ -4,16 +4,13 @@ import 'package:flutter/foundation.dart';
 
 /// DEVELOPMENT MUTE.
 ///
-/// On macOS the app opens the sound engine with no audio device at all, so
-/// running it on a desktop never makes a noise. Everything else still runs
-/// (instruments load, notes are scheduled); the audio is just not played.
-///
-/// Turn sound on for a macOS build with:
-///   flutter run -d macos --dart-define=MELOBI_SOUND=true
+/// Sound is on everywhere by default. To run a macOS build silently (no audio
+/// device is opened at all):
+///   flutter run -d macos --dart-define=MELOBI_SOUND=false
 ///
 /// Android and iOS always play sound.
 const bool melobiSoundRequested =
-    bool.fromEnvironment('MELOBI_SOUND', defaultValue: false);
+    bool.fromEnvironment('MELOBI_SOUND', defaultValue: true);
 
 /// True when the engine must open without an audio device.
 bool get melobiSoundMuted => Platform.isMacOS && !melobiSoundRequested;
@@ -21,7 +18,6 @@ bool get melobiSoundMuted => Platform.isMacOS && !melobiSoundRequested;
 /// Logs, once at start-up, whether sound is live or muted.
 void logSoundMode() {
   debugPrint(melobiSoundMuted
-      ? '[melobi] SOUND MUTED (macOS dev default). '
-          'Use --dart-define=MELOBI_SOUND=true to hear it.'
+      ? '[melobi] SOUND MUTED (MELOBI_SOUND=false).'
       : '[melobi] SOUND LIVE.');
 }
