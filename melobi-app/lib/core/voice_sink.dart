@@ -25,4 +25,11 @@ abstract interface class VoiceSink {
   void setReverb(int value);
 
   void click({required bool accent});
+
+  /// The app went to the background: stop the audio device (no sound, no
+  /// battery drain). Notes already sent are released.
+  void suspend();
+
+  /// The app is back: start the audio device again.
+  void resume();
 }

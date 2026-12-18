@@ -29,6 +29,10 @@ class FakeScheduler implements Scheduler {
     return t;
   }
 
+  /// The thread was blocked (or the app suspended) for [ms]: time moves on
+  /// without anything running.
+  void stall(double ms) => _now += ms;
+
   /// Runs everything due within the next [ms] and leaves time at the end.
   void advance(double ms) {
     final end = _now + ms;
@@ -55,6 +59,12 @@ class FakeScheduler implements Scheduler {
 /// Records everything the engine asks the audio layer to do.
 class FakeSink implements VoiceSink {
   final List<String> log = [];
+
+  @override
+  void suspend() => log.add('suspend');
+
+  @override
+  void resume() => log.add('resume');
   final Map<InstrumentId, int> volume = {};
   int? master;
   int? reverb;

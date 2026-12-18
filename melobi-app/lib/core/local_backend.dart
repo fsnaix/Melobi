@@ -39,12 +39,24 @@ class LocalBackend implements MelobiBackend {
 
   @override
   Future<void> start() async {
-    await _sink.load();
+    // The patterns first: the stage shows them (and Max mode needs them)
+    // even if the device's sound fails to start.
     for (final id in InstrumentId.values) {
       _engine.setLoops(id, LoopTable.parse(await _loopLoader(id)));
     }
+    await _sink.load();
     _engine.applyInitialLevels();
   }
+
+  /// The app went to the background: stop the band's clock, release every
+  /// note and stop the audio device.
+  void suspendAudio() {
+    _engine.setPlaying(false);
+    _sink.suspend();
+  }
+
+  /// The app is in front again.
+  void resumeAudio() => _sink.resume();
 
   @override
   Future<void> dispose() async {

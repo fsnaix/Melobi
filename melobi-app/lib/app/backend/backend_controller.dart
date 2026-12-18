@@ -21,7 +21,7 @@ typedef MaxBackendFactory = MaxBackend Function(String host);
 ///
 /// Settings are pushed as differences only: `setKey` and `setScale` release
 /// held notes, so re-sending an unchanged value is not harmless.
-class BackendController extends ChangeNotifier {
+class BackendController extends ChangeNotifier with WidgetsBindingObserver {
   BackendController({
     required this.settings,
     required this.local,
@@ -75,6 +75,7 @@ class BackendController extends ChangeNotifier {
 
   /// Loads the instruments, pushes the settings, then follows them.
   Future<void> start() async {
+    WidgetsBinding.instance.addObserver(this);
     try {
       await local.start();
     } catch (e, st) {
@@ -164,6 +165,22 @@ class BackendController extends ChangeNotifier {
     _notify();
   }
 
+  /// Background: the band stops and the device's audio pauses (it would
+  /// otherwise keep playing and drain the battery). Back in front: the audio
+  /// device starts again; the band stays stopped until play is pressed.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (_disposed) return;
+    switch (state) {
+      case AppLifecycleState.paused || AppLifecycleState.hidden:
+        if (_playing) setBandPlaying(false);
+        local.suspendAudio();
+      case AppLifecycleState.resumed:
+        local.resumeAudio();
+      default:
+    }
+  }
+
   void _onSettings() {
     _push();
     _syncMax();
@@ -251,6 +268,7 @@ class BackendController extends ChangeNotifier {
   Future<void> shutdown() async {
     if (_disposed) return;
     _disposed = true;
+    WidgetsBinding.instance.removeObserver(this);
     settings.removeListener(_onSettings);
     // Not awaited: nothing to wait for, and a broadcast stream's cancel
     // future lives in the root zone, which stalls fake-async widget tests.

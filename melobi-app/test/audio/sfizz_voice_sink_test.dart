@@ -107,6 +107,22 @@ void main() {
     });
   });
 
+  test('a failed start can be retried (the failure is not cached)', () async {
+    var opens = 0;
+    final sink = SfizzVoiceSink(
+      openEngine: () {
+        opens++;
+        throw SfizzException('no audio device');
+      },
+      storage: () async => Directory('${tmp.path}/instruments'),
+      assets: (dir) => InstrumentAssets(target: dir, bundle: DiskBundle()),
+    );
+    await expectLater(sink.load(), throwsA(isA<SfizzException>()));
+    await expectLater(sink.load(), throwsA(isA<SfizzException>()));
+    expect(opens, 2);
+    await sink.dispose();
+  }, skip: skipAssets);
+
   group('SfizzVoiceSink', () {
     late SfizzVoiceSink sink;
     late SfizzEngine engine;

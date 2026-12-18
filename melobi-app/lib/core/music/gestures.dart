@@ -176,13 +176,27 @@ class SaoHandler extends GestureHandler {
   SaoHandler(super.host, super.scheduler);
 
   final SlideDedupe _slide = SlideDedupe();
-  final Set<int> _held = {};
+
+  /// The hole each finger is on, and the fingers by most recent first-last.
+  final Map<int, int> _stepOf = {};
+  final List<int> _fingers = [];
+
+  /// The note sounding (a flute plays one at a time) and whose finger it is.
+  int? _sounding;
+  int? _owner;
 
   void _release() {
-    for (final s in _held.toList()) {
-      host.note(s, 0);
-    }
-    _held.clear();
+    final s = _sounding;
+    if (s != null) host.note(s, 0);
+    _sounding = null;
+    _owner = null;
+  }
+
+  void _play(int finger, int step) {
+    _release();
+    _sounding = step;
+    _owner = finger;
+    host.note(step, 100);
   }
 
   @override
@@ -190,7 +204,18 @@ class SaoHandler extends GestureHandler {
     final f = _finger(p);
     if (p.phase == TouchPhase.up) {
       _slide.release(f);
-      _release();
+      _stepOf.remove(f);
+      _fingers.remove(f);
+      // Only the finger that owns the note stops it; if another finger is
+      // still on a hole, the flute carries on with that hole. (Max's
+      // `p touch_sao` released on any finger's lift.)
+      if (_owner == f) {
+        _release();
+        if (_fingers.isNotEmpty) {
+          final other = _fingers.last;
+          _play(other, _stepOf[other]!);
+        }
+      }
       return;
     }
     // `scale 50 260 1. 0.15` then `clip 0.15 1.`
@@ -198,13 +223,20 @@ class SaoHandler extends GestureHandler {
     host.breath((1.0 + (y - 50) * (0.15 - 1.0) / (260 - 50)).clamp(0.15, 1.0));
     final step = _slide.offer(f, saoX.lookup(toPixel(p.x, surfaceWidth)));
     if (step == null) return;
-    _release();
-    _held.add(step);
-    host.note(step, 100);
+    _stepOf[f] = step;
+    _fingers
+      ..remove(f)
+      ..add(f);
+    _play(f, step);
   }
 
   @override
-  void dispose() => _held.clear();
+  void dispose() {
+    _stepOf.clear();
+    _fingers.clear();
+    _sounding = null;
+    _owner = null;
+  }
 }
 
 /// Đàn t'rưng: tube from y, velocity from x (centre x=220 -> 120, edge -> 60).

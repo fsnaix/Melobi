@@ -79,8 +79,10 @@ class InstrumentEngine implements GestureHost {
   /// Per-instrument "free scale" switch (not in the Max patch).
   bool freeScale = false;
 
-  /// The `flush` object after `nc.scale`: MIDI notes sounding from touch.
-  final Set<int> _held = {};
+  /// Hand-played notes still sounding: step -> the MIDI notes it started
+  /// (oldest first). A note-off releases the note that was actually started,
+  /// even if the key, scale or free-scale switch changed in between.
+  final Map<int, List<int>> _sounding = {};
 
   /// `makenote` note-offs still waiting, for the band path.
   final List<({int midi, ScheduledTask task})> _bandOffs = [];
@@ -103,22 +105,27 @@ class InstrumentEngine implements GestureHost {
       emit(NoteEvent(id, step, velocity));
       looper.recordNote(step, velocity);
     }
-    final midi = _midi(step);
     if (velocity > 0) {
-      _held.add(midi);
+      final midi = _midi(step);
+      (_sounding[step] ??= []).add(midi);
       sink.noteOn(id, midi, velocity.clamp(1, 127));
     } else {
-      _held.remove(midi);
+      final started = _sounding[step];
+      if (started == null || started.isEmpty) return; // already flushed
+      final midi = started.removeAt(0);
+      if (started.isEmpty) _sounding.remove(step);
       sink.noteOff(id, midi);
     }
   }
 
   /// `nc.flush`: release every hand-played note that is still sounding.
   void flush() {
-    for (final midi in _held.toList()) {
-      sink.noteOff(id, midi);
+    for (final notes in _sounding.values) {
+      for (final midi in notes) {
+        sink.noteOff(id, midi);
+      }
     }
-    _held.clear();
+    _sounding.clear();
   }
 
   // ---- inlets 1 and 2: bend and breath ----

@@ -69,6 +69,9 @@ class MusicClock {
     _nextStep = (step + 1) % stepsPerLoop;
     _lastTickDue = _due;
     _due = _due + stepMs;
+    // After a stall (the app suspended, a long frame), don't replay every
+    // missed step in a burst: carry on from now.
+    if (_due < _scheduler.nowMs - stepMs) _due = _scheduler.nowMs + stepMs;
     _schedule();
     onStep(step);
   }

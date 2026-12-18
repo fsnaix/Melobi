@@ -328,4 +328,20 @@ void main() {
     await h.controller.shutdown();
     await h.progress.close();
   });
+
+  test('going to the background stops the band and pauses the audio device',
+      () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final h = await Harness.create();
+    await h.controller.start();
+    h.controller.setBandPlaying(true);
+    h.controller.didChangeAppLifecycleState(AppLifecycleState.paused);
+    expect(h.controller.playing, isFalse);
+    expect(h.local.engine.clock.running, isFalse);
+    expect(h.sink.log, contains('suspend'));
+    h.controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    expect(h.sink.log.last, 'resume');
+    expect(h.controller.playing, isFalse, reason: 'play waits for the child');
+    await h.controller.shutdown();
+  });
 }

@@ -108,8 +108,14 @@ class MusicEngine {
 
   void setVolume(InstrumentId id, int value) => _sink.setVolume(id, value);
 
-  void setFreeScale(InstrumentId id, bool free) =>
-      _engines[id]!.freeScale = free;
+  /// Changing it changes the pitch every step maps to, so held notes are
+  /// released first (like a key or scale change).
+  void setFreeScale(InstrumentId id, bool free) {
+    final engine = _engines[id]!;
+    if (engine.freeScale == free) return;
+    engine.flush();
+    engine.freeScale = free;
+  }
 
   // ---- p clock, p key_and_scale, p mixer, p metronome ----
 
@@ -120,6 +126,11 @@ class MusicEngine {
     } else {
       _clock.stop();
       _flushAll();
+      // With the clock stopped a count-in or recording cannot go on: notes
+      // would all quantise onto one step of the Mine loop.
+      for (final e in _engines.values) {
+        if (e.recArm.state != 0) e.recArm.setRec(false);
+      }
     }
   }
 

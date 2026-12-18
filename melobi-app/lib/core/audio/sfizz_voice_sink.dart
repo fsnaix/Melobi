@@ -70,7 +70,14 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
   static SfizzEngine _openLive() {
     logSoundMode();
     if (melobiSoundMuted) return SfizzEngine.openOffline(); // no audio device
-    return SfizzEngine.open()..start();
+    final engine = SfizzEngine.open();
+    try {
+      engine.start();
+    } catch (_) {
+      engine.close(); // otherwise the next open() fails: one engine at a time
+      rethrow;
+    }
+    return engine;
   }
 
   static Future<Directory> _defaultStorage() async {
@@ -85,7 +92,13 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
   /// Copies the instruments out of the app on first run, then loads all six
   /// (plus the click) at the same time on other isolates. Safe to call twice.
   @override
-  Future<void> load() => _loading ??= _load();
+  Future<void> load() => _loading ??= _load().catchError((Object e) {
+        // Let a later call try again from scratch.
+        _engine?.close();
+        _engine = null;
+        _loading = null;
+        throw e;
+      });
 
   Future<void> _load() async {
     _emit(LoadStage.extracting, 0);
@@ -196,6 +209,27 @@ class SfizzVoiceSink implements VoiceSink, MascotVoice {
 
   @override
   bool get speaking => DateTime.now().isBefore(_speakingUntil);
+
+  @override
+  void suspend() {
+    final e = _engine;
+    if (e == null) return;
+    for (final id in InstrumentId.values) {
+      e.allOff(_slot(id));
+    }
+    e.allOff(voiceSlot);
+    e.stop();
+  }
+
+  @override
+  void resume() {
+    if (melobiSoundMuted) return;
+    try {
+      _engine?.start();
+    } catch (e) {
+      debugPrint('[melobi] audio did not restart: $e');
+    }
+  }
 
   @override
   void click({required bool accent}) => _engine?.noteOn(

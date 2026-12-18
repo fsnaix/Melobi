@@ -33,11 +33,18 @@ struct SynthDeleter {
 };
 using Synth = std::unique_ptr<sfizz_synth_t, SynthDeleter>;
 
+// Events for a slot whose lock the audio thread could not take this block
+// (a load, unload or diagnostic held it). Kept in order and applied first
+// next block, so a note-off is never lost.
+constexpr int kPending = 256;
+
 struct Slot {
   std::mutex mutex;  // the audio thread only ever try_locks it
   Synth synth;
   float gain = 1.0f;
   float target = 1.0f;
+  std::array<Event, kPending> pending;  // audio thread only
+  int pendingCount = 0;
 };
 
 struct Engine {
@@ -131,6 +138,16 @@ void renderBlock(float* out, int n) {
     locks[i] = std::unique_lock<std::mutex>(g.slots[i].mutex, std::try_to_lock);
   }
 
+  // Events held back last block go first, in their original order.
+  for (int i = 0; i < SFE_SLOTS; ++i) {
+    Slot& slot = g.slots[i];
+    if (slot.pendingCount == 0 || !locks[i].owns_lock()) continue;
+    if (slot.synth) {
+      for (int k = 0; k < slot.pendingCount; ++k) apply(slot.pending[k], slot.synth.get());
+    }
+    slot.pendingCount = 0;
+  }
+
   uint32_t t = g.tail.load(std::memory_order_relaxed);
   const uint32_t h = g.head.load(std::memory_order_acquire);
   for (; t != h; ++t) {
@@ -142,7 +159,14 @@ void renderBlock(float* out, int n) {
     Slot& slot = g.slots[e.slot];
     if (e.op == Op::gain) {
       slot.target = e.value;
-    } else if (locks[e.slot].owns_lock() && slot.synth) {
+    } else if (!locks[e.slot].owns_lock() || slot.pendingCount > 0) {
+      // Busy slot (or older events still waiting): keep it for next block.
+      if (slot.pendingCount < kPending) {
+        slot.pending[slot.pendingCount++] = e;
+      } else {
+        g.dropped.fetch_add(1, std::memory_order_relaxed);
+      }
+    } else if (slot.synth) {
       apply(e, slot.synth.get());
     }
   }
@@ -210,8 +234,21 @@ void prepare(int sampleRate) {
   g.frames = 0;
   g.late = 0;
   g.dropped = 0;
-  for (Slot& slot : g.slots) slot.gain = slot.target = 1.0f;
+  for (Slot& slot : g.slots) {
+    slot.gain = slot.target = 1.0f;
+    slot.pendingCount = 0;
+  }
   g.open = true;
+}
+
+// iOS stops the device when the audio session is interrupted (a call, an
+// alarm, Siri) and only tells us when it ends. Start again if the app still
+// wants sound; otherwise the app would stay silent until relaunched.
+void onNotify(const ma_device_notification* n) {
+  if (n->type == ma_device_notification_type_interruption_ended &&
+      g.running.load()) {
+    ma_device_start(n->pDevice);
+  }
 }
 
 }  // namespace
@@ -225,6 +262,7 @@ int32_t sfe_open(int32_t sample_rate) {
   config.sampleRate = static_cast<ma_uint32>(sample_rate);
   config.performanceProfile = ma_performance_profile_low_latency;
   config.dataCallback = onAudio;
+  config.notificationCallback = onNotify;
   config.aaudio.usage = ma_aaudio_usage_game;
   config.aaudio.contentType = ma_aaudio_content_type_music;
 #if defined(__APPLE__)
