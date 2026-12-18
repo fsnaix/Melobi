@@ -58,18 +58,24 @@ class LandscapeLock extends StatefulWidget {
 }
 
 class _LandscapeLockState extends State<LandscapeLock> {
+  // Counted, so popping one locked screen (an instrument) off another (the
+  // stage) does not unlock the one underneath.
+  static int _holders = 0;
+
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    if (_holders++ == 0) {
+      SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    }
   }
 
   @override
   void dispose() {
-    SystemChrome.setPreferredOrientations(const []);
+    if (--_holders == 0) SystemChrome.setPreferredOrientations(const []);
     super.dispose();
   }
 
