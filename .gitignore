@@ -15,3 +15,7 @@ skills-lock.json
 
 # impeccable gate copies of plates (shipping copies live in melobi-app/assets)
 /assets/plates/
+
+# Python cache, impeccable design-tool state and mockups (36 MB, local only)
+__pycache__/
+.impeccable/
