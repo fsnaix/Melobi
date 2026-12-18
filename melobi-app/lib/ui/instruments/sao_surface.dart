@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/painting.dart';
 
 import '../../core/backend.dart';
@@ -65,8 +64,7 @@ class SaoSurface extends InstrumentSurface {
     );
   }
 
-  /// Soft breath puffs drifting up from the blowing hole while a hole is held,
-  /// and a ring on the covered hole.
+  /// A ring on the covered hole.
   @override
   void paintFeedback(Canvas canvas, List<SurfaceHit> hits, double now) {
     final alive = [
@@ -86,17 +84,6 @@ class SaoSurface extends InstrumentSurface {
           ..strokeWidth = 4
           ..color = const Color(0xFFB0321E)
               .withValues(alpha: (1 - age / 1.2).clamp(0.0, 1.0) * 0.8),
-      );
-    }
-    for (var i = 0; i < 4; i++) {
-      final t = ((now * 0.9) + i / 4) % 1.0;
-      final c = blowHole +
-          Offset(-30 * t + 8 * math.sin(now * 6 + i * 2), -30 - 110 * t);
-      canvas.drawCircle(
-        c,
-        10 + 22 * t,
-        Paint()
-          ..color = const Color(0xFF3D7A35).withValues(alpha: 0.45 * (1 - t)),
       );
     }
   }

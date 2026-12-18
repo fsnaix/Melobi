@@ -141,36 +141,25 @@ void main() {
     expect(rig.sink.where('on').last, 'on trong 36 105');
   });
 
-  test('gong: tap rings 150 ms, a long hold rings 6x, tap again stops', () {
+  test('gong: every tap strikes and rings out; a second tap strikes again',
+      () {
     final x = px(260, surfaceWidth);
     final top = px(50, surfaceHeight); // gong 3 at x 240..302
     down(InstrumentId.gong, x, top);
     expect(rig.sink.log, ['on gong 43 110']); // step 3: 36 + table[3]=7
     rig.clock.advance(100);
     up(InstrumentId.gong, x, top);
-    rig.clock.advance(149);
-    expect(rig.sink.where('off gong'), isEmpty);
-    rig.clock.advance(1);
-    expect(rig.sink.where('off gong'), ['off gong 43']);
-
-    // Held 500 ms: rings 3000 ms after release.
+    rig.clock.advance(5000);
+    expect(rig.sink.where('off gong'), isEmpty, reason: 'a quick tap rings');
+    // Struck again while ringing: off then on, and the ring starts over.
     down(InstrumentId.gong, x, top);
-    rig.clock.advance(500);
     up(InstrumentId.gong, x, top);
-    rig.clock.advance(2999);
+    expect(rig.sink.where('on gong').length, 2);
+    expect(rig.sink.where('off gong').length, 1);
+    rig.clock.advance(5999);
     expect(rig.sink.where('off gong').length, 1);
     rig.clock.advance(1);
     expect(rig.sink.where('off gong').length, 2);
-
-    // Held 2 s: no scheduled stop; tapping again stops it.
-    down(InstrumentId.gong, x, top);
-    rig.clock.advance(2000);
-    up(InstrumentId.gong, x, top);
-    rig.clock.advance(20000);
-    expect(rig.sink.where('off gong').length, 2);
-    down(InstrumentId.gong, x, top);
-    expect(rig.sink.where('on gong').length, 3);
-    expect(rig.sink.where('off gong').length, 3);
   });
 
   test('gong: bottom row uses its own map, gaps are silent', () {

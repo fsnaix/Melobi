@@ -262,47 +262,35 @@ class GongNote {
   final Scheduler _scheduler;
   final GestureHost _host;
 
-  bool _toggle = false;
-  bool _gateOpen = false;
-  double _startMs = 0;
-  ScheduledTask? _delay;
+  /// How long a struck gong is left to ring (the sample decays by itself;
+  /// the note-off only frees the voice).
+  static const double ringMs = 6000;
 
-  /// Inlet 0: the gong was tapped (a bang flips the toggle).
+  bool _ringing = false;
+  ScheduledTask? _off;
+
+  /// The gong was struck. On the device every touch strikes and the gong
+  /// rings out, like a real gong; striking a ringing gong strikes it again.
+  ///
+  /// This differs on purpose from `nc.gong` in the Max patch (tap = 150 ms,
+  /// hold = 6x, tap again = stop): a child's quick tap there gives only a
+  /// dull knock.
   void tap() {
-    _toggle = !_toggle;
-    if (_toggle) {
-      _gateOpen = true;
-      _startMs = _scheduler.nowMs;
-      _host.note(index, 110);
-    } else {
-      _delay?.cancel();
-      _delay = null;
-      _gateOpen = false;
-      _host.note(index, 0);
-    }
-  }
-
-  /// Inlet 1: a finger lifted. Decides how long the note rings.
-  void release() {
-    if (!_gateOpen) return;
-    _gateOpen = false;
-    final held = _scheduler.nowMs - _startMs;
-    double? ringMs;
-    if (held >= 0 && held <= 220) {
-      ringMs = 150;
-    } else if (held > 220 && held <= 1000) {
-      ringMs = held * 6;
-    }
-    if (ringMs == null) return; // held longer than a second: rings until tapped
-    _delay?.cancel();
-    _delay = _scheduler.after(ringMs, () {
-      _delay = null;
-      _toggle = false;
+    _off?.cancel();
+    if (_ringing) _host.note(index, 0);
+    _ringing = true;
+    _host.note(index, 110);
+    _off = _scheduler.after(ringMs, () {
+      _off = null;
+      _ringing = false;
       _host.note(index, 0);
     });
   }
 
-  void dispose() => _delay?.cancel();
+  /// A finger lifted: nothing to do, the gong rings on.
+  void release() {}
+
+  void dispose() => _off?.cancel();
 }
 
 /// Cồng chiêng: two rows of gongs (y <= 104 top, otherwise bottom).
