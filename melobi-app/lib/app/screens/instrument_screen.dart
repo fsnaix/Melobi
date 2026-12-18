@@ -10,6 +10,7 @@ import '../../core/music/touch_maps.dart' show surfaceHeight;
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/animated_character.dart';
 import '../../ui/instruments/instrument_surface.dart';
+import '../../ui/print/print_widgets.dart';
 import '../../ui/stage/speech_bubble.dart';
 import '../adaptive_scaffold.dart';
 import '../backend/backend_controller.dart';
@@ -399,7 +400,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                 height: barH - 8,
                 child: Row(
                   children: [
-                    _SealButton(
+                    SealButton(
                       key: const Key('back'),
                       icon: Icons.arrow_back_rounded,
                       tooltip: MaterialLocalizations.of(context)
@@ -408,9 +409,9 @@ class _InstrumentScreenState extends State<InstrumentScreen>
                       onPressed: () => Navigator.maybePop(context),
                     ),
                     SizedBox(width: t.spaceMd),
-                    _NameCartouche(name: name),
+                    NameCartouche(name: name),
                     SizedBox(width: t.spaceSm),
-                    _SealButton(
+                    SealButton(
                       key: const Key('open-card'),
                       icon: Icons.info_rounded,
                       tooltip: l.openCard,
@@ -573,76 +574,6 @@ class _FeedbackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_FeedbackPainter old) => true;
-}
-
-/// A round printed seal with one icon: back, card.
-class _SealButton extends StatelessWidget {
-  const _SealButton({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Material(
-      color: color,
-      shape: CircleBorder(side: BorderSide(color: t.printInk, width: 3)),
-      clipBehavior: Clip.antiAlias,
-      child: IconButton(
-        tooltip: tooltip,
-        iconSize: 32,
-        color: t.paper,
-        constraints:
-            BoxConstraints.tightFor(width: t.childTouch, height: t.childTouch),
-        icon: Icon(icon),
-        onPressed: onPressed,
-      ),
-    );
-  }
-}
-
-/// The instrument's name in a carved paper cartouche.
-class _NameCartouche extends StatelessWidget {
-  const _NameCartouche({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.paper,
-        border: Border.all(color: t.printInk, width: 3),
-        borderRadius: BorderRadius.circular(t.radiusSm),
-        boxShadow: [BoxShadow(color: t.sonRed, offset: const Offset(4, 4))],
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: 2),
-        child: Semantics(
-          header: true,
-          child: Text(
-            name,
-            style: TextStyle(
-              fontFamily: MelobiTokens.displayFont,
-              fontVariations: MelobiTokens.displayWeight(800),
-              fontSize: t.textTitle,
-              height: 1.3,
-              color: t.printInk,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Free scale: a printed switch with a music note, no words on screen.

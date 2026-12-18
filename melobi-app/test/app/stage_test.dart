@@ -75,4 +75,39 @@ void main() {
     expect(find.byKey(const Key('gesture-hint')), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
   });
+
+  testWidgets('the card shows the fact and region, and plays a few notes',
+      (tester) async {
+    await pump(tester, const Size(1280, 800));
+    await tester.tap(find.byKey(const Key('player-gong')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('open-card')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cồng chiêng bằng đồng'), findsOneWidget);
+    expect(find.text('Tây Nguyên'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('card-listen')));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(find.byKey(const Key('card-read')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('back')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('open-card')), findsOneWidget);
+  });
+
+  for (final size in const [Size(844, 390), Size(1024, 768)]) {
+    testWidgets('instrument and card screens lay out without overflow, $size',
+        (tester) async {
+      await pump(tester, size);
+      for (final id in InstrumentId.values) {
+        await tester.tap(find.byKey(Key('player-${id.name}')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('open-card')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('back')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('back')));
+        await tester.pumpAndSettle();
+      }
+    });
+  }
 }
