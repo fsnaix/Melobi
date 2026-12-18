@@ -7,6 +7,7 @@ import 'package:flutter/semantics.dart';
 import '../../core/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/character/animated_character.dart';
+import '../../ui/stage/pattern_seal.dart';
 import '../../ui/stage/play_seal.dart';
 import '../../ui/stage/stage_layout.dart';
 import '../../ui/stage/talking_mascot.dart';
@@ -34,6 +35,10 @@ class _StageScreenState extends State<StageScreen>
   // Used only when there is no backend (tests of the shell alone).
   bool _localPlaying = false;
   final Set<InstrumentId> _localStage = {InstrumentId.bau, InstrumentId.tranh};
+
+  final Map<InstrumentId, LoopSource> _localSources = {
+    for (final id in InstrumentId.values) id: LoopSource.a,
+  };
 
   final GlobalKey _stackKey = GlobalKey();
   final StreamController<int> _steps = StreamController<int>.broadcast();
@@ -219,6 +224,10 @@ class _StageScreenState extends State<StageScreen>
                   if (!stage.contains(id))
                     _player(lay, id, onStage: false, playing: false,
                         tempo: tempo, l: l),
+                // Which pattern each player on the stage plays.
+                for (final id in StageLayout.stageOrder)
+                  if (stage.contains(id) && _dragId != id)
+                    _patternSeal(lay, id, l),
                 // The play seal.
                 Positioned(
                   left: lay.sealCenter.dx - lay.sealDiameter / 2,
@@ -347,6 +356,45 @@ class _StageScreenState extends State<StageScreen>
           onPanCancel: () => setState(() => _dragId = null),
           child: figure,
         ),
+      ),
+    );
+  }
+
+  /// The seal in front of a stage player's feet. Its own hit target, drawn
+  /// above the player, so it never starts a drag or opens the instrument.
+  Widget _patternSeal(StageLayout lay, InstrumentId id, AppLocalizations l) {
+    final d = math.max(lay.stagePlayerHeight * 0.2, 48.0);
+    final feet = lay.stageFeet(id);
+    final source = _ctl?.sourceOf(id) ?? _localSources[id]!;
+    final name = switch (source) {
+      LoopSource.a => l.patternA,
+      LoopSource.b => l.patternB,
+      LoopSource.mine => l.patternMine,
+    };
+    return Positioned(
+      key: ValueKey('pattern-slot-${id.name}'),
+      left: feet.dx - d / 2,
+      top: feet.dy - d * 0.3,
+      width: d,
+      height: d,
+      child: PatternSeal(
+        key: Key('pattern-${id.name}'),
+        id: id,
+        source: source,
+        diameter: d,
+        label: l.changePattern,
+        value: name,
+        onPressed: () {
+          final c = _ctl;
+          if (c != null) {
+            c.cycleSource(id);
+          } else {
+            setState(() => _localSources[id] = switch (source) {
+                  LoopSource.a => LoopSource.b,
+                  _ => LoopSource.a,
+                });
+          }
+        },
       ),
     );
   }

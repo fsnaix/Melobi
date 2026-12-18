@@ -11,6 +11,7 @@ import 'package:melobi/core/audio/instrument_assets.dart';
 import 'package:melobi/core/backend.dart';
 import 'package:melobi/core/local_backend.dart';
 import 'package:melobi/core/max/max.dart';
+import 'package:melobi/core/music/looper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../music/fakes.dart';
@@ -174,6 +175,92 @@ void main() {
     expect(t.closed, isTrue);
     expect(h.local.engine.clock.bpm, 140);
     await h.controller.shutdown();
+  });
+
+  test('cycleSource goes a, b, mine, a and skips mine without a recording',
+      () async {
+    final h = await Harness.create();
+    await h.controller.start();
+    final c = h.controller;
+    final looper = h.local.engine.engine(InstrumentId.bau).looper;
+    expect(c.sourceOf(InstrumentId.bau), LoopSource.a);
+    c.cycleSource(InstrumentId.bau);
+    expect(c.sourceOf(InstrumentId.bau), LoopSource.b);
+    expect(looper.source, LoopSource.b.index);
+    c.cycleSource(InstrumentId.bau); // nothing recorded: back to a
+    expect(c.sourceOf(InstrumentId.bau), LoopSource.a);
+    expect(looper.source, LoopSource.a.index);
+
+    looper.table.merge(Looper.mineBase + 3, 5, 90);
+    expect(h.local.hasRecording(InstrumentId.bau), isTrue);
+    expect(h.local.hasRecording(InstrumentId.sao), isFalse);
+    c.cycleSource(InstrumentId.bau);
+    c.cycleSource(InstrumentId.bau);
+    expect(c.sourceOf(InstrumentId.bau), LoopSource.mine);
+    expect(looper.source, LoopSource.mine.index);
+    c.cycleSource(InstrumentId.bau);
+    expect(c.sourceOf(InstrumentId.bau), LoopSource.a);
+    await h.controller.shutdown();
+  });
+
+  test('sources are sent again when the backend swaps', () async {
+    final h = await Harness.create();
+    await h.controller.start();
+    h.controller.setSource(InstrumentId.sao, LoopSource.b);
+    h.controller.setSource(InstrumentId.gong, LoopSource.b);
+
+    await h.settings.setMaxHost('127.0.0.1');
+    await h.settle();
+    final t = h.transports.single;
+    expect(t.last('/sao/src'), [LoopSource.b.index]);
+    expect(t.last('/gong/src'), [LoopSource.b.index]);
+    expect(t.last('/bau/src'), [LoopSource.a.index]);
+    h.controller.cycleSource(InstrumentId.sao); // Max: no mine, back to a
+    expect(h.controller.sourceOf(InstrumentId.sao), LoopSource.a);
+    expect(t.last('/sao/src'), [LoopSource.a.index]);
+
+    await h.settings.setMaxHost('');
+    await h.settle();
+    expect(h.local.engine.engine(InstrumentId.sao).looper.source, 0);
+    expect(h.local.engine.engine(InstrumentId.gong).looper.source, 1);
+    await h.controller.shutdown();
+  });
+
+  testWidgets('pattern seals sit under players on stage and cycle the source',
+      (tester) async {
+    final h = await Harness.create();
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await h.controller.start();
+    await tester.pumpWidget(
+        MelobiApp(settings: h.settings, backend: h.controller));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pattern-bau')), findsOneWidget);
+    expect(find.byKey(const Key('pattern-tranh')), findsOneWidget);
+    expect(find.byKey(const Key('pattern-sao')), findsNothing);
+    expect(tester.getSize(find.byKey(const Key('pattern-bau'))).shortestSide,
+        greaterThanOrEqualTo(48));
+
+    await tester.tap(find.byKey(const Key('pattern-bau')));
+    await tester.pumpAndSettle();
+    expect(h.controller.sourceOf(InstrumentId.bau), LoopSource.b);
+    expect(h.controller.sourceOf(InstrumentId.tranh), LoopSource.a);
+    // The seal is not the player: still on the stage screen.
+    expect(find.byKey(const Key('band-toggle')), findsOneWidget);
+
+    h.controller.setOnStage(InstrumentId.sao, true);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pattern-sao')), findsOneWidget);
+    h.controller.setOnStage(InstrumentId.bau, false);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pattern-bau')), findsNothing);
+
+    await h.controller.shutdown();
+    await h.progress.close();
   });
 
   testWidgets('splash until ready, then the stage drives the backend',
