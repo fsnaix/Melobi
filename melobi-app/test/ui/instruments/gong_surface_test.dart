@@ -1,4 +1,3 @@
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:melobi/core/music/touch_maps.dart';
 import 'package:melobi/ui/instruments/gong_surface.dart';
