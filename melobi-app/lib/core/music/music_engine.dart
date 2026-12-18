@@ -94,11 +94,14 @@ class MusicEngine {
   /// The Rec button. Pressing it also selects Mine, switches the instrument on
   /// and starts play (the `t b b b` in `nc.controls`).
   void setRecord(InstrumentId id, bool on) {
+    final engine = _engines[id]!;
     if (on) {
       setSource(id, LoopSource.mine);
-      setBandOn(id, true);
+      engine.setOn(true);
     }
-    _engines[id]!.recArm.setRec(on);
+    engine.recArm.setRec(on);
+    // Play starts last, so a count-in armed now begins on the first step.
+    if (on) setPlaying(true);
   }
 
   void clearLoop(InstrumentId id) => _engines[id]!.looper.clear();
