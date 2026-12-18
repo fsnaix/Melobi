@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' show sqrt;
 
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:sfizz_engine/sfizz_engine.dart';
 
 import '../backend.dart';
@@ -128,9 +129,17 @@ class SfizzVoiceSink implements VoiceSink {
 
   int _slot(InstrumentId id) => id.index;
 
+  int _logged = 0;
+
   @override
-  void noteOn(InstrumentId id, int midi, int velocity) =>
-      _engine?.noteOn(_slot(id), midi, velocity.clamp(1, 127));
+  void noteOn(InstrumentId id, int midi, int velocity) {
+    if (kDebugMode && _logged < 12) {
+      _logged++;
+      debugPrint('[melobi] noteOn ${id.name} $midi v$velocity '
+          '(engine ${_engine == null ? 'MISSING' : 'ok'})');
+    }
+    _engine?.noteOn(_slot(id), midi, velocity.clamp(1, 127));
+  }
 
   @override
   void noteOff(InstrumentId id, int midi) =>

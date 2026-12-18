@@ -110,6 +110,8 @@ class BackendController extends ChangeNotifier {
     }
     backend.setPlaying(on);
     _playing = on;
+    debugPrint('[melobi] band ${on ? 'PLAY' : 'STOP'} on '
+        '${backend.runtimeType}, stage: ${_onStage.map((e) => e.name).join(',')}');
     _notify();
   }
 
