@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../core/audio/mascot_voice.dart';
 import '../../core/backend.dart';
 import '../../core/music/touch_maps.dart' show surfaceHeight;
 import '../../l10n/app_localizations.dart';
@@ -59,8 +60,9 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   bool _offeredHelp = false;
 
   /// The player says [text] in a bubble for a few seconds.
-  void _speak(String text) {
+  void _speak(String text, String voice) {
     _sayTimer?.cancel();
+    MascotVoice.instance?.say(SettingsScope.of(context).language, voice);
     setState(() => _say = text);
     _sayTimer = Timer(Duration(milliseconds: 2200 + text.length * 60), () {
       if (mounted) setState(() => _say = null);
@@ -70,7 +72,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
   /// Touching the player: light up the places to touch.
   void _help() {
     _helpUntil = _now + 4.5;
-    _speak(AppLocalizations.of(context).playerShowWhere);
+    _speak(AppLocalizations.of(context).playerShowWhere, 'playerShowWhere');
     setState(() => _showHint = true);
     _wake();
   }
@@ -82,7 +84,7 @@ class _InstrumentScreenState extends State<InstrumentScreen>
     _idle = Timer(const Duration(seconds: 7), () {
       if (!mounted) return;
       _offeredHelp = true;
-      _speak(AppLocalizations.of(context).playerNeedHelp);
+      _speak(AppLocalizations.of(context).playerNeedHelp, 'playerNeedHelp');
     });
   }
 

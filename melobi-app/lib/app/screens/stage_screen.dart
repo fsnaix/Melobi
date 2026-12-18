@@ -50,7 +50,9 @@ class _StageScreenState extends State<StageScreen>
     // Melobi says hello shortly after the stage appears.
     _greeting = Timer(const Duration(milliseconds: 700), () {
       final m = _mascot.currentState;
-      if (m != null && mounted) m.say(AppLocalizations.of(context).mascotHello);
+      if (m != null && mounted) {
+        m.say(AppLocalizations.of(context).mascotHello, voice: 'mascotHello');
+      }
     });
   }
   StreamSubscription<BackendEvent>? _events;
@@ -118,7 +120,8 @@ class _StageScreenState extends State<StageScreen>
   void _toggleBand() {
     final on = !_playing;
     if (on && _stage.isEmpty) {
-      _mascot.currentState?.say(AppLocalizations.of(context).mascotDrag);
+      _mascot.currentState
+          ?.say(AppLocalizations.of(context).mascotDrag, voice: 'mascotDrag');
       if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
         _hop.forward(from: 0);
       }
@@ -237,10 +240,10 @@ class _StageScreenState extends State<StageScreen>
                     height: lay.mascotHeight,
                     name: l.mascotName,
                     lines: [
-                      l.mascotHello,
-                      l.mascotDrag,
-                      l.mascotPlay,
-                      l.mascotTouch,
+                      ('mascotHello', l.mascotHello),
+                      ('mascotDrag', l.mascotDrag),
+                      ('mascotPlay', l.mascotPlay),
+                      ('mascotTouch', l.mascotTouch),
                     ],
                   ),
                 ),

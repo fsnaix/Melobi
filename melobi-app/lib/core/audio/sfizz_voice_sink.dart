@@ -9,6 +9,7 @@ import 'package:sfizz_engine/sfizz_engine.dart';
 import '../backend.dart';
 import '../voice_sink.dart';
 import 'click_sound.dart';
+import 'mascot_voice.dart';
 import 'dev_mute.dart';
 import 'instrument_assets.dart';
 
@@ -26,7 +27,7 @@ export 'instrument_assets.dart' show LoadProgress, LoadStage;
 /// Reverb: Max uses an Ableton reverb (`abl.device.reverb2~`) that sfizz does
 /// not have, so [setReverb] only remembers the value ([reverb]) and changes
 /// nothing you can hear.
-class SfizzVoiceSink implements VoiceSink {
+class SfizzVoiceSink implements VoiceSink, MascotVoice {
   SfizzVoiceSink({
     SfizzEngine Function()? openEngine,
     Future<Directory> Function()? storage,
@@ -36,6 +37,9 @@ class SfizzVoiceSink implements VoiceSink {
         _assets = assets ?? ((dir) => InstrumentAssets(target: dir));
 
   static const clickSlot = 6;
+
+  /// The mascot's spoken lines ([VoiceLines]).
+  static const voiceSlot = 7;
 
   /// How far the bend range in each `.sfz` reaches, in semitones. Only the bầu
   /// widens it (`bend_up=1200`); sfizz's default elsewhere is 2.
@@ -103,6 +107,13 @@ class SfizzVoiceSink implements VoiceSink {
       for (final id in InstrumentId.values) one(id.index, '$root/${id.name}.sfz'),
       one(clickSlot, clickPath),
     ]);
+    // The voice is a nicety: if it cannot be set up, the app plays on.
+    try {
+      final voice = await VoiceLines.write(Directory('${dir.path}/voice'));
+      if (voice != null) await engine.load(voiceSlot, voice);
+    } catch (e) {
+      debugPrint('[melobi] voice lines not loaded: $e');
+    }
     // Max presets: volume 0 dB; the sliders then set level (see class comment).
     for (final id in InstrumentId.values) {
       setVolume(id, 100);
@@ -169,6 +180,14 @@ class SfizzVoiceSink implements VoiceSink {
 
   @override
   void setReverb(int value) => _reverb = value.clamp(0, 127);
+
+  @override
+  void say(String lang, String key) {
+    final n = VoiceLines.note(lang, key);
+    if (n == null) return;
+    _engine?.allOff(voiceSlot);
+    _engine?.noteOn(voiceSlot, n, 120);
+  }
 
   @override
   void click({required bool accent}) => _engine?.noteOn(

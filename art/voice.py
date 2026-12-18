@@ -4,12 +4,12 @@
 Usage: voice.py jobs.json
 
 A job: {"name", "text", "model", "voice", "instructions"}. Writes
-art/_incoming/voice/<name>.mp3 and logs each call in ledger.csv. Cost is read
+art/_incoming/voice/<name>.wav and logs each call in ledger.csv. Cost is read
 back from the key's usage before and after the batch (the speech endpoint
 returns audio bytes, not a cost), and the batch refuses to start within
 $0.25 of the cap in generate.py.
 """
-import json, pathlib, sys, time, urllib.request
+import concurrent.futures, json, pathlib, sys, time, urllib.error, urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from generate import CAP, HERE, key, log, spent  # noqa: E402
@@ -26,7 +26,7 @@ def usage():
 
 def speak(job):
     body = {k: job[k] for k in ("model", "voice", "instructions") if job.get(k)}
-    body.update(input=job["text"], response_format="mp3")
+    body.update(input=job["text"], response_format=job.get("format", "wav"))
     req = urllib.request.Request(
         "https://openrouter.ai/api/v1/audio/speech",
         data=json.dumps(body).encode(),
@@ -41,18 +41,23 @@ def main():
         sys.exit(f"refused: ledger ${spent():.4f} is too close to the ${CAP} cap")
     OUT.mkdir(parents=True, exist_ok=True)
     before = usage()
-    for job in jobs:
+    def one(job):
         try:
             audio = speak(job)
-            (OUT / f"{job['name']}.mp3").write_bytes(audio)
+            (OUT / f"{job['name']}.{job.get('format', 'wav')}").write_bytes(audio)
             status = "ok"
-            print(f"{job['name']}: ok {len(audio)} bytes")
-        except Exception as e:  # keep going, log the failure
+            print(f"{job['name']}: ok {len(audio)} bytes", flush=True)
+        except urllib.error.HTTPError as e:  # keep going, log the failure
+            status = f"error {e.code} {e.read()[:200]!r}"
+        except Exception as e:
             status = f"error {e}"
-            print(f"{job['name']}: {status}")
-        time.sleep(0.2)
+        if status != "ok":
+            print(f"{job['name']}: {status}", flush=True)
         log(name=job["name"], model=job.get("model", ""), quality=job.get("voice", ""),
             cost_usd=0, status=status, refs="", prompt=job["text"])
+
+    with concurrent.futures.ThreadPoolExecutor(6) as pool:
+        list(pool.map(one, jobs))
     time.sleep(3)
     cost = max(0.0, usage() - before)
     log(name="voice batch total", model="", quality="", cost_usd=round(cost, 6),

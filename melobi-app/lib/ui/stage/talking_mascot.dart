@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/settings/settings_scope.dart';
+import '../../core/audio/mascot_voice.dart';
 import '../character/mascot_figure.dart';
 import 'speech_bubble.dart';
 
@@ -22,8 +24,9 @@ class TalkingMascot extends StatefulWidget {
 
   final double height;
 
-  /// What it says on each touch, in turn.
-  final List<String> lines;
+  /// What it says on each touch, in turn: (l10n key, text). The key picks
+  /// the recorded voice line.
+  final List<(String, String)> lines;
 
   /// Its name for screen readers.
   final String name;
@@ -42,9 +45,13 @@ class TalkingMascotState extends State<TalkingMascot>
   int _next = 0;
   Timer? _hide;
 
-  /// Says [text] for a few seconds (longer lines stay longer).
-  void say(String text) {
+  /// Says [text] for a few seconds (longer lines stay longer), out loud too
+  /// when line [voice] was recorded.
+  void say(String text, {String? voice}) {
     _hide?.cancel();
+    if (voice != null) {
+      MascotVoice.instance?.say(SettingsScope.of(context).language, voice);
+    }
     setState(() => _text = text);
     if (!(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
       _hop.forward(from: 0);
@@ -57,7 +64,8 @@ class TalkingMascotState extends State<TalkingMascot>
 
   void _touched() {
     if (widget.lines.isEmpty) return;
-    say(widget.lines[_next % widget.lines.length]);
+    final (key, text) = widget.lines[_next % widget.lines.length];
+    say(text, voice: key);
     _next++;
   }
 

@@ -95,3 +95,21 @@ time,name,model,quality,cost_usd,status,refs,prompt
 2026-12-18T08:32:43,sample_gemini_Aoede,google/gemini-3.8-flash-tts,Aoede,0,error HTTP Error 400: Bad Request,,Chào bạn nhỏ! Kéo bạn lên sân khấu nhé!
 2026-12-18T08:35:14,sample_gemini_Leda,google/gemini-3.8-flash-tts,Leda,0,error HTTP Error 400: Bad Request,,Chào bạn nhỏ! Kéo bạn lên sân khấu nhé!
 2026-12-18T08:35:15,sample_gemini_Achernar,google/gemini-3.8-flash-tts,Achernar,0,error HTTP Error 400: Bad Request,,Chào bạn nhỏ! Kéo bạn lên sân khấu nhé!
+2026-12-18T08:37:09,sample_gemini_Aoede,google/gemini-3.8-flash-tts,Aoede,0,ok,,Chào bạn nhỏ! Kéo bạn lên sân khấu nhé!
+2026-12-18T08:37:18,voice batch total,,,0.0,ok,,3 lines
+2026-12-18T08:38:29,sample_gemini_Leda,google/gemini-3.8-flash-tts,Leda,0,ok,,Chào bạn nhỏ! Kéo bạn lên sân khấu nhé!
+2026-12-18T08:38:32,sample_gemini_Achernar,google/gemini-3.8-flash-tts,Achernar,0,ok,,Chào bạn nhỏ! Kéo bạn lên sân khấu nhé!
+2026-12-18T08:40:35,voice batch total,,,0.002474,ok,,3 lines
+2026-12-18T08:48:51,vi_mascotPlay,google/gemini-3.8-flash-tts,Leda,0,ok,,Bấm con dấu đỏ để chơi nhạc nào!
+2026-12-18T08:48:51,vi_mascotDrag,google/gemini-3.8-flash-tts,Leda,0,ok,,Kéo bạn lên sân khấu nhé!
+2026-12-18T08:48:51,vi_mascotTouch,google/gemini-3.8-flash-tts,Leda,0,ok,,Chạm vào bạn để chơi đàn nhé!
+2026-12-18T08:48:51,vi_playerShowWhere,google/gemini-3.8-flash-tts,Leda,0,ok,,Chạm vào chỗ màu vàng nhé!
+2026-12-18T08:48:54,en_mascotHello,google/gemini-3.8-flash-tts,Leda,0,ok,,"Hi there, little friend!"
+2026-12-18T08:48:54,en_mascotPlay,google/gemini-3.8-flash-tts,Leda,0,ok,,Press the red seal to play!
+2026-12-18T08:48:55,en_mascotTouch,google/gemini-3.8-flash-tts,Leda,0,ok,,Touch a friend to play their instrument!
+2026-12-18T08:48:55,en_mascotDrag,google/gemini-3.8-flash-tts,Leda,0,ok,,Drag a friend up onto the stage!
+2026-12-18T08:48:56,en_playerNeedHelp,google/gemini-3.8-flash-tts,Leda,0,ok,,Do you need help?
+2026-12-18T08:51:21,vi_mascotHello,google/gemini-3.8-flash-tts,Leda,0,ok,,Chào bạn nhỏ!
+2026-12-18T08:51:25,vi_playerNeedHelp,google/gemini-3.8-flash-tts,Leda,0,ok,,Bạn có cần giúp không?
+2026-12-18T08:51:27,en_playerShowWhere,google/gemini-3.8-flash-tts,Leda,0,ok,,Touch the yellow spots!
+2026-12-18T08:51:30,voice batch total,,,0.005572,ok,,12 lines
