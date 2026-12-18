@@ -146,6 +146,7 @@ class AnimatedCharacterState extends State<AnimatedCharacter>
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduced != _reduced) {
       _reduced = reduced;
+      _painter?.dispose();
       _painter = null;
     }
     _syncTicker();
@@ -171,6 +172,7 @@ class AnimatedCharacterState extends State<AnimatedCharacter>
     }
     if (oldWidget.id != widget.id || oldWidget.sprites != widget.sprites) {
       _sprites = null;
+      _painter?.dispose();
       _painter = null;
       _loadSprites();
     }
