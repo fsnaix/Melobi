@@ -39,5 +39,9 @@
   "hintSwipe": "Touch and swipe your finger to play.",
   "hintGotIt": "Got it",
   "instrumentPlaceholder": "The instrument will go here",
-  "openCard": "Open card"
+  "openCard": "Open card",
+  "loading": "Getting the instruments ready…",
+  "soundError": "Sound could not start on this device.",
+  "volume": "Volume",
+  "save": "Save"
 }

@@ -39,5 +39,9 @@
   "hintSwipe": "Chạm và vuốt ngón tay để chơi.",
   "hintGotIt": "Đã hiểu",
   "instrumentPlaceholder": "Nhạc cụ sẽ ở đây",
-  "openCard": "Xem thẻ"
+  "openCard": "Xem thẻ",
+  "loading": "Đang chuẩn bị nhạc cụ…",
+  "soundError": "Không mở được âm thanh trên máy này.",
+  "volume": "Âm lượng",
+  "save": "Lưu"
 }

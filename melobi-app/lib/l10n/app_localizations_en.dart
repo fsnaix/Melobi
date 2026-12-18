@@ -128,4 +128,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openCard => 'Open card';
+
+  @override
+  String get loading => 'Getting the instruments ready…';
+
+  @override
+  String get soundError => 'Sound could not start on this device.';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get save => 'Save';
 }

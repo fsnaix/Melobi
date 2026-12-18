@@ -10,20 +10,8 @@ import 'pin_dialog.dart';
 class AdultScreen extends StatelessWidget {
   const AdultScreen({super.key});
 
-  static const keyNames = [
-    'C',
-    'C♯',
-    'D',
-    'E♭',
-    'E',
-    'F',
-    'F♯',
-    'G',
-    'A♭',
-    'A',
-    'B♭',
-    'B',
-  ];
+  /// The Max `key` menu: C D E F G A B.
+  static const keyNames = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +64,7 @@ class AdultScreen extends StatelessWidget {
               key: const Key('adult-key'),
               value: s.key,
               items: [
-                for (var i = 0; i < 12; i++)
+                for (var i = 0; i < keyNames.length; i++)
                   DropdownMenuItem(value: i, child: Text(keyNames[i])),
               ],
               onChanged: (v) => s.setKey(v ?? 0),
@@ -110,6 +98,15 @@ class AdultScreen extends StatelessWidget {
             const Key('adult-master'),
             s.setMaster,
           ),
+          for (final id in InstrumentId.values)
+            slider(
+              '${l.volume} ${instrumentNames[id]}',
+              s.volume(id),
+              0,
+              SettingsStore.levelMax,
+              Key('adult-volume-${id.name}'),
+              (v) => s.setVolume(id, v),
+            ),
           const Divider(),
           Text(l.maxConnection, style: Theme.of(context).textTheme.titleLarge),
           SizedBox(height: t.spaceSm),
@@ -117,6 +114,7 @@ class AdultScreen extends StatelessWidget {
             initial: s.maxHost,
             onSaved: s.setMaxHost,
             label: l.maxHost,
+            saveLabel: l.save,
           ),
           const Divider(),
           Align(
@@ -144,9 +142,11 @@ class _HostField extends StatefulWidget {
     required this.initial,
     required this.onSaved,
     required this.label,
+    required this.saveLabel,
   });
   final String initial;
   final String label;
+  final String saveLabel;
   final ValueChanged<String> onSaved;
 
   @override
@@ -170,7 +170,15 @@ class _HostFieldState extends State<_HostField> {
     decoration: InputDecoration(
       labelText: widget.label,
       border: const OutlineInputBorder(),
+      suffixIcon: IconButton(
+        key: const Key('adult-host-save'),
+        tooltip: widget.saveLabel,
+        icon: const Icon(Icons.check),
+        onPressed: () => widget.onSaved(_c.text),
+      ),
     ),
-    onChanged: widget.onSaved,
+    // Saved on submit, not per keystroke: each saved value restarts the Max
+    // link, and a half-typed address is not one.
+    onSubmitted: widget.onSaved,
   );
 }

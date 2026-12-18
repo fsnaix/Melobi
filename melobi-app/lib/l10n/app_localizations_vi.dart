@@ -127,4 +127,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get openCard => 'Xem thẻ';
+
+  @override
+  String get loading => 'Đang chuẩn bị nhạc cụ…';
+
+  @override
+  String get soundError => 'Không mở được âm thanh trên máy này.';
+
+  @override
+  String get volume => 'Âm lượng';
+
+  @override
+  String get save => 'Lưu';
 }

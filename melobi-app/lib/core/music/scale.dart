@@ -31,6 +31,13 @@ class ScaleSettings {
 /// [free] is the per-instrument "free scale" switch, which is not in the Max
 /// patch: it reads the step as a semitone offset (the chromatic table) so the
 /// instrument is not locked to the chosen scale. The key still applies.
+///
+/// Free scale and [ScaleId.unlocked] use the same chromatic table and never
+/// contradict each other: the global Unlocked scale (an adult setting, also
+/// sent to Max) unlocks every instrument, the child's switch unlocks one
+/// instrument on the device only (Max has no such switch). An instrument is
+/// chromatic when either is on; the UI shows the switch as on and fixed while
+/// the global scale is Unlocked.
 int stepToMidi(
   int step, {
   required ScaleSettings settings,

@@ -120,7 +120,7 @@ void main() {
       const Offset(200, 0),
     );
     await tester.pump();
-    expect(store.tempo, isNot(100));
+    expect(store.tempo, isNot(SettingsStore.tempoDefault));
     await tester.scrollUntilVisible(
       find.byKey(const Key('adult-host')),
       200,
@@ -130,6 +130,9 @@ void main() {
       find.byKey(const Key('adult-host')),
       ' 192.168.1.5 ',
     );
+    expect(store.maxHost, '', reason: 'saved on submit, not per keystroke');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
     expect(store.maxHost, '192.168.1.5');
   });
 

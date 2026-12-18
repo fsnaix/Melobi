@@ -337,6 +337,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Xem thẻ'**
   String get openCard;
+
+  /// No description provided for @loading.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chuẩn bị nhạc cụ…'**
+  String get loading;
+
+  /// No description provided for @soundError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không mở được âm thanh trên máy này.'**
+  String get soundError;
+
+  /// No description provided for @volume.
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm lượng'**
+  String get volume;
+
+  /// No description provided for @save.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get save;
 }
 
 class _AppLocalizationsDelegate
