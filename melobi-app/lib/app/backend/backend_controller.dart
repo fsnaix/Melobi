@@ -83,6 +83,7 @@ class BackendController extends ChangeNotifier {
     if (_disposed) return;
     _ready = true;
     _push(force: true);
+    _pushSources();
     settings.addListener(_onSettings);
     _notify();
     _syncMax();
@@ -101,6 +102,41 @@ class BackendController extends ChangeNotifier {
     if (!changed) return;
     if (_playing) backend.setBandOn(id, on);
     _notify();
+  }
+
+  /// Which loop each player plays in the band (default: pattern 1).
+  final Map<InstrumentId, LoopSource> _sources = {
+    for (final id in InstrumentId.values) id: LoopSource.a,
+  };
+
+  LoopSource sourceOf(InstrumentId id) => _sources[id]!;
+
+  /// Picks the loop [id] plays; the engine applies it on the next 16th.
+  void setSource(InstrumentId id, LoopSource source) {
+    if (_sources[id] == source) return;
+    _sources[id] = source;
+    backend.setSource(id, source);
+    _notify();
+  }
+
+  /// a -> b -> mine -> a. "Mine" is skipped while the child has not recorded
+  /// anything (only the on-device backend can tell; Max never offers it).
+  void cycleSource(InstrumentId id) {
+    final hasMine = backend == local && local.hasRecording(id);
+    var next = switch (sourceOf(id)) {
+      LoopSource.a => LoopSource.b,
+      LoopSource.b => LoopSource.mine,
+      LoopSource.mine => LoopSource.a,
+    };
+    if (next == LoopSource.mine && !hasMine) next = LoopSource.a;
+    setSource(id, next);
+  }
+
+  void _pushSources() {
+    if (!_ready || _disposed) return;
+    for (final e in _sources.entries) {
+      backend.setSource(e.key, e.value);
+    }
   }
 
   /// The stage's play seal: the loops of the players on stage, and the clock.
@@ -190,6 +226,7 @@ class BackendController extends ChangeNotifier {
     _playing = false;
     _sent.clear();
     _push(force: true);
+    _pushSources();
     _notify();
   }
 

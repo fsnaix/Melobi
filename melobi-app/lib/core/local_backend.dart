@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'backend.dart';
+import 'music/looper.dart';
 import 'music/loops.dart';
 import 'music/music_engine.dart';
 import 'music/scheduler.dart';
@@ -59,6 +60,15 @@ class LocalBackend implements MelobiBackend {
 
   @override
   void setBandOn(InstrumentId id, bool on) => _engine.setBandOn(id, on);
+
+  /// True once [id] has a recorded "Mine" loop (any note in its 32 steps).
+  bool hasRecording(InstrumentId id) {
+    final table = _engine.engine(id).looper.table;
+    for (var i = 0; i < Looper.loopSteps; i++) {
+      if (table.lookup(Looper.mineBase + i).isNotEmpty) return true;
+    }
+    return false;
+  }
 
   @override
   void setSource(InstrumentId id, LoopSource source) =>
